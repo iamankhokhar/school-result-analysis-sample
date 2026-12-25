@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><meta name='robots' content='noindex'><title>Overview - Unit Test 3 - Demo Public School</title><style>
+:root{
+  color-scheme:light;
+  --page:#f9f9f9;--surface:#ffffff;--ink:#191919;--ink-2:#666666;--grid:#e7e7e7;--axis:#c2c2c2;
+  --border:rgba(11,11,11,.10);--series:#257de0;--good:#0aac23;--critical:#dc3c3d;--wash:#f1f5fb;
+}
+@media screen and (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink-2:#9c9c9c;--grid:#303030;--axis:#474747;
+    --border:rgba(255,255,255,.10);--series:#338ced;--good:#0aac23;--critical:#eb6263;--wash:#1f2530;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.app{background:var(--surface);border-bottom:1px solid var(--border)}
+.app .in{max-width:1040px;margin:0 auto;padding:12px 16px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+.brand>div{min-width:0}
+.logo{flex:0 0 34px;height:34px;border-radius:8px;background:var(--ink);color:var(--surface);font-weight:700;font-size:13px;
+  display:flex;align-items:center;justify-content:center;letter-spacing:.02em}
+.bname{font-weight:650;font-size:15.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bsub{font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.pick{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);white-space:nowrap}
+.pick select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:7px 10px;max-width:46vw}
+.menu{max-width:1040px;margin:0 auto;padding:8px 16px 0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.menu a{white-space:nowrap;text-decoration:none;font-size:14.5px;color:var(--ink-2);padding:9px 12px 10px;
+  border-bottom:2px solid transparent}
+.menu a[aria-current="page"]{color:var(--ink);font-weight:650;border-bottom-color:var(--ink)}
+main{max-width:1040px;margin:0 auto;padding:0 16px 56px}
+.top{padding:20px 0 0}
+.school{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:0}
+h1{font-size:24px;line-height:1.2;margin:2px 0 4px;font-weight:650}
+.meta{color:var(--ink-2);font-size:13.5px;margin:0}
+.switch{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.pill{display:inline-block;padding:9px 14px;border:1px solid var(--border);border-radius:999px;background:var(--surface);
+  font-size:13.5px;text-decoration:none;color:var(--ink)}
+.pill[aria-current="page"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.notice{margin:12px 0 0;padding:7px 12px;border:1px dashed var(--axis);border-radius:8px;color:var(--ink-2);font-size:13px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:14px 0 0;align-items:center}
+.chips span{font-size:12.5px;color:var(--ink-2);white-space:nowrap;margin-right:2px}
+.chip{font:inherit;font-size:13.5px;white-space:nowrap;padding:8px 13px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+section{margin-top:28px;scroll-margin-top:16px}
+h2{font-size:19px;margin:0 0 2px;font-weight:650}
+h3{font-size:15.5px;margin:20px 0 8px;font-weight:650}
+h4{font-size:12.5px;font-weight:600;color:var(--ink-2);margin:12px 0 2px;text-transform:uppercase;letter-spacing:.04em}
+.lead{color:var(--ink-2);font-size:13.5px;margin:0 0 12px}
+.summary{font-size:16.5px;line-height:1.5;margin:14px 0 0;max-width:46rem}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.card table{font-size:13.5px}.card th,.card td{padding:6px 8px}.card td:first-child,.card th:first-child{padding-left:0}
+.card td:last-child,.card th:last-child{padding-right:0}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.tile{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.tile .l{font-size:13px;color:var(--ink-2)}
+.tile .v{font-size:30px;font-weight:650;line-height:1.15;margin-top:4px}
+.tile .d{font-size:12.5px;color:var(--ink-2);margin-top:4px}
+.ins{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:i}
+.ins li{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px 14px 56px;position:relative}
+.ins.num li{counter-increment:i}
+.ins.num li::before{content:counter(i);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;
+  background:var(--ink);color:var(--surface);font-weight:650;font-size:14px;display:flex;align-items:center;justify-content:center}
+.ins .mark{position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--wash);
+  display:flex;align-items:center;justify-content:center;font-size:13px}
+.ins .mark.up{color:var(--good)}
+.ins .t{font-size:16px;font-weight:650;line-height:1.35}
+.ins .e{color:var(--ink-2);font-size:14px;margin-top:3px}
+.ins .s{margin-top:10px;padding:9px 12px;background:var(--wash);border-radius:8px;font-size:14px}
+.ins .s b{display:block;font-size:11.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2);font-weight:600;margin-bottom:1px}
+.ins .go{display:inline-block;margin-top:4px;padding:8px 0;font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.two>*{min-width:0}
+.stack{display:grid;gap:12px}
+.stack>*{min-width:0}
+.scroll{overflow-x:auto}
+.sub{display:block;color:var(--ink-2);font-size:12.5px;white-space:nowrap}
+.bars{position:relative;--name:8.5rem;--val:3.6rem;--gap:.7rem;padding-top:1.5rem}
+.bars.plain{padding-top:0}
+.row{display:grid;grid-template-columns:var(--name) 1fr var(--val);column-gap:var(--gap);align-items:center;
+  padding:3px 0;position:relative;border-radius:4px;outline-offset:2px}
+.row .n{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{border-left:1px solid var(--axis);height:20px;display:flex;align-items:center}
+.row .f{height:14px;background:var(--series);border-radius:0 4px 4px 0;min-width:2px}
+.row .x{font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.row[data-tip]:hover::after,.row[data-tip]:focus::after{content:attr(data-tip);position:absolute;left:var(--name);
+  top:100%;z-index:4;margin-left:var(--gap);background:var(--ink);color:var(--surface);font-size:12.5px;line-height:1.4;
+  padding:6px 9px;border-radius:6px;max-width:min(26rem,80vw);box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}
+.ref{position:absolute;top:1.35rem;bottom:0;border-left:1.5px dashed var(--ink-2);pointer-events:none;
+  left:calc(var(--name) + var(--gap) + (100% - var(--name) - var(--val) - 2*var(--gap)) * var(--ref) / 100)}
+.ref span{position:absolute;bottom:100%;left:0;transform:translateX(-50%);white-space:nowrap;font-size:12px;color:var(--ink-2)}
+.wrap{overflow-x:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface)}
+.wrap,.scroll,details.sec .in{position:relative}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;text-align:left;vertical-align:top;border-top:1px solid var(--grid)}
+thead th{border-top:0;font-size:12.5px;font-weight:600;color:var(--ink-2);white-space:nowrap;background:var(--surface)}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.k{font-weight:600;white-space:nowrap}
+#followup td.k{white-space:normal}
+#followup .sub{font-weight:400}
+table.st{table-layout:fixed;min-width:540px}
+table.st th:nth-child(1){width:17%}table.st th:nth-child(2){width:23%}table.st th:nth-child(3){width:11%}
+table.st th:nth-child(4){width:11%}table.st td{overflow-wrap:anywhere}
+.delta{white-space:nowrap}
+.ico{font-size:10px;margin-right:3px;position:relative;top:-1px}
+.ico.down{color:var(--critical)}
+.ico.up{color:var(--good)}
+.muted{color:var(--ink-2)}
+.small{font-size:12.5px;color:var(--ink-2);margin:8px 2px 0}
+.flag{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;white-space:nowrap}
+.flag i{width:8px;height:8px;border-radius:50%;background:var(--good);display:inline-block}
+.flag.no{font-weight:600}
+.flag.no i{background:var(--critical);border-radius:2px}
+details.sec{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin:8px 0;overflow:hidden}
+details.sec summary{cursor:pointer;padding:12px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.sec summary::-webkit-details-marker{display:none}
+details.sec summary .c{font-weight:400;color:var(--ink-2);font-size:13.5px;white-space:nowrap;margin-left:auto}
+details.sec summary::after{content:"+";color:var(--ink-2);font-weight:400;margin-left:4px}
+details.sec[open] summary::after{content:"\2013"}
+details.sec .in{border-top:1px solid var(--grid);overflow-x:auto}
+.tools{display:flex;justify-content:flex-end;margin:-6px 0 2px}
+.link{font:inherit;font-size:13.5px;background:none;border:0;color:var(--ink-2);text-decoration:underline;cursor:pointer;padding:10px 0}
+ul.plain{margin:6px 0 0;padding-left:18px}
+ul.plain li{margin:4px 0}
+details.full{margin-top:34px;border-top:1px solid var(--border);padding-top:6px}
+details.full>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:14px}
+details.full>summary::-webkit-details-marker{display:none}
+details.full>summary .h{font-size:17px;font-weight:650;display:block}
+details.full>summary .p{font-size:13.5px;color:var(--ink-2);display:block}
+details.full>summary::after{content:"Open";font-size:13.5px;border:1px solid var(--border);border-radius:999px;padding:6px 14px;white-space:nowrap}
+details.full[open]>summary::after{content:"Close"}
+footer{margin-top:36px;padding-top:12px;border-top:1px solid var(--border);color:var(--ink-2);font-size:12.5px}
+@media screen and (max-width:760px){
+  h1{font-size:21px}.two{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}.tiles .tile:nth-child(3){grid-column:1/-1}
+  .tile{padding:12px 14px}.tile .v{font-size:26px}
+  .bars{--name:6.6rem;--val:3.2rem}.ins li{padding-left:52px}
+  .card td.k{white-space:normal}
+  .bsub,.pick span{display:none}
+  #followup td.k{min-width:8.5rem}
+  table.st,table.st tbody{display:block;min-width:0}table.st thead{display:none}
+  table.st tr{display:grid;grid-template-columns:1fr auto auto;column-gap:12px;padding:9px 14px;border-top:1px solid var(--grid)}
+  table.st tr:first-child{border-top:0}
+  table.st td{border:0;padding:0}
+  table.st td:nth-child(2),table.st td:nth-child(5){grid-column:1/-1;font-size:13px;color:var(--ink-2)}
+  table.st td:nth-child(2)::before{content:"Father: "}
+  table.st td:nth-child(3){grid-area:1/2}table.st td:nth-child(4){grid-area:1/3}
+}
+@page{size:A4;margin:13mm 12mm}
+@media print{
+  body{background:#fff;font-size:11.5px}main{max-width:none;padding:0}
+  .app,.menu,.switch,.tools,.chips,details.full>summary::after,.ins .go{display:none}
+  section{margin-top:18px}h2{font-size:15px}h1{font-size:20px}h3{font-size:12.5px;margin-top:12px}
+  table{font-size:10.5px}th,td{padding:4px 7px}thead th{font-size:10px}
+  .card,.tile,.wrap,details.sec{border-color:#d9d9d9}
+  .tile,.card,tr,.row,.ins li,details.sec{break-inside:avoid}
+  h2,h3,.lead{break-after:avoid}
+  .row .f,.pill,.ins li::before,.ins .mark,.ins .s,.logo,.flag i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  details.sec summary::after,details.sec[open] summary::after{content:none}
+}
+</style></head><body><div class="app"><div class="in"><div class="brand"><span class="logo" aria-hidden="true">DP</span><div><div class="bname">Demo Public School</div><div class="bsub">Result analysis · Session 2026-27</div></div></div><label class="pick"><span>Test</span><select data-nav aria-label="Choose a test"><option value="unit-test-3-index.html" selected>Unit Test 3</option><option value="half-yearly-exam-index.html">Half Yearly Exam</option><option value="unit-test-2-index.html">Unit Test 2</option><option value="unit-test-1-index.html">Unit Test 1</option></select></label></div><nav class="menu" aria-label="Pages"><a href="unit-test-3-index.html" aria-current="page">Overview</a><a href="unit-test-3-classes.html">Classes</a><a href="unit-test-3-students.html">Students</a><a href="unit-test-3-teachers.html">Teachers</a><a href="unit-test-3-admissions.html">Admissions</a><a href="unit-test-3-sheets.html">Sheets</a></nav></div><main><div class="top"><h1>Unit Test 3</h1><p class="meta">Routine test · 19 class sections · 513 students · prepared 25 Dec 2026, 11:32 AM</p><p class="notice">Sample. The school, all names and all marks are invented.</p></div><p class="summary">The school average in Unit Test 3 is 66.0%, about the same as in Unit Test 2. Class sections that moved by 5 points or more: 2 up, 0 down. 21 of 513 students need attention.</p><div class="tiles"><div class="tile"><div class="l">School average</div><div class="v">66.0%</div><div class="d">about the same as Unit Test 2</div></div><div class="tile"><div class="l">Students who need attention</div><div class="v">21</div><div class="d">20 more to watch</div></div><div class="tile"><div class="l">Passed every subject</div><div class="v">471 of 513</div><div class="d">92% of students</div></div></div><section id="followup"><h2>Follow-up on Unit Test 2</h2><p class="lead">The points raised last time, and whether the classes have picked up since.</p><div class="wrap"><table><thead><tr><th>Point raised</th><th class="n">In Unit Test 2</th><th class="n">Now</th><th>Result</th></tr></thead><tbody><tr><td class="k">Class 7 Star English<span class="sub">Ms. Ritu</span></td><td class="n">51%</td><td class="n">49%</td><td><span class="flag no"><i></i>No better</span></td></tr><tr><td class="k">Class 5 Star Maths<span class="sub">Ms. Rekha</span></td><td class="n">46%</td><td class="n">58%</td><td><span class="flag"><i></i>Improving</span></td></tr><tr><td class="k">Class 9 Genius Science<span class="sub">Ms. Monika</span></td><td class="n">38%</td><td class="n">67%</td><td><span class="flag"><i></i>Recovered</span></td></tr></tbody></table></div></section><section id="do"><h2>What to do now</h2><p class="lead">The few points that stand out most, most serious first.</p><ol class="ins num"><li><div class="t">Class 8 Genius Maths: average fell from 64% in Unit Test 2 to 44%</div><div class="e">21 of 27 students passed. Mr. Vikas also teaches Class 8 Star Maths, where the average is 64%, down 3 points.</div><div class="s"><b>Suggested step</b>The same teacher&#x27;s other class held up, so ask Mr. Vikas what was different in Class 8 Genius: the topics covered, attendance or the paper. Then plan a short revision and a retest.</div></li><li><div class="t">Class 4 Star Hindi: average fell from 59% in Unit Test 2 to 46%</div><div class="e">22 of 26 students passed. Mr. Suresh also teaches Class 4 Genius Hindi, where the average is 75%, up 2 points.</div><div class="s"><b>Suggested step</b>The same teacher&#x27;s other class held up, so ask Mr. Suresh what was different in Class 4 Star: the topics covered, attendance or the paper. Then plan a short revision and a retest.</div></li><li><div class="t">Class 7 English: Class 7 Genius averages 64% but Class 7 Star only 49%</div><div class="e">Ms. Ritu teaches both sections.</div><div class="s"><b>Suggested step</b>Ask Ms. Ritu what was different in Class 7 Star: the topics covered, attendance or the time given. Then plan a short revision there.</div></li><li><div class="t">21 students need attention</div><div class="e">They are below 40% overall or did not pass two or more subjects. They are spread across 14 class sections.</div><div class="s"><b>Suggested step</b>Ask each class incharge to speak to these students&#x27; parents this week. 20 more students fell by 10 points or more but still did reasonably well: ask class teachers to keep an eye on them.</div><a class="go" href="unit-test-3-students.html">See the names &rarr;</a></li></ol></section><section id="well"><h2>What went well</h2><ol class="ins"><li><span class="mark up" aria-hidden="true">&#9650;</span><div class="t">Class 9 Genius Science: average rose from 38% in Unit Test 2 to 67%</div><div class="e">Ms. Monika teaches this class.</div><div class="s"><b>Suggested step</b>Ask Ms. Monika what was done differently, and share it with other classes.</div></li></ol></section><section id="know"><h2>Also worth knowing</h2><ol class="ins"><li><span class="mark" aria-hidden="true">i</span><div class="t">Fewer students from Chandpur: 20 before, 11 now</div><div class="e">8 left and 1 joined since session 2025-26.</div><div class="s"><b>Suggested step</b>Ask the office to confirm the names, then call these families to learn why they left. January to March is the time to act, before admissions open.</div><a class="go" href="unit-test-3-admissions.html">See every place &rarr;</a></li><li><span class="mark" aria-hidden="true">i</span><div class="t">Class 10 Star has not sent its sheet</div><div class="e">Its results are not in this report. 1 mark on another sheet needs correcting.</div><div class="s"><b>Suggested step</b>The office can follow up with the class incharge.</div><a class="go" href="unit-test-3-sheets.html">See the sheets &rarr;</a></li></ol></section><footer>How the numbers are worked out: a student passes a subject at 33% or more. Absent students are left out of averages, not counted as zero. A section's overall figure is the average of its students' overall percentages. Change compares the same class section with its previous routine test in this session; the school figure compares only students who sat both. The points under "What to do now" are picked by fixed rules: a subject average down 10 points or more, fewer than 60% passing, or sections of one class 15 points apart. Suggested steps are general advice, not a judgement on any teacher.</footer></main><script>
+(function(){
+  var chips=document.querySelectorAll('[data-filter]');
+  function apply(v){
+    document.querySelectorAll('[data-class]').forEach(function(el){
+      el.hidden=(v!=='all'&&el.getAttribute('data-class')!==v);
+    });
+    document.querySelectorAll('[data-whole]').forEach(function(el){el.hidden=(v!=='all');});
+    document.querySelectorAll('[data-block]').forEach(function(b){
+      var rows=b.querySelectorAll('tbody tr'),any=false;
+      rows.forEach(function(r){if(!r.hidden){any=true;}});
+      b.hidden=rows.length>0&&!any;
+    });
+    chips.forEach(function(c){c.setAttribute('aria-pressed',String(c.getAttribute('data-filter')===v));});
+  }
+  chips.forEach(function(c){c.addEventListener('click',function(){apply(c.getAttribute('data-filter'));});});
+  var all=document.querySelector('[data-toggle-all]');
+  function setAll(open){
+    document.querySelectorAll('details.sec').forEach(function(d){d.open=open;});
+    if(all){all.textContent=open?'Fold all lists':'Unfold all lists';}
+  }
+  if(all){all.addEventListener('click',function(){
+    var first=document.querySelector('details.sec');setAll(!(first&&first.open));
+  });}
+  document.querySelectorAll('[data-open]').forEach(function(a){a.addEventListener('click',function(){
+    var full=document.querySelector('details.full');if(full){full.open=true;}
+    setAll(true);
+  });});
+  var pick=document.querySelector('[data-nav]');
+  if(pick){pick.addEventListener('change',function(){if(pick.value){location.href=pick.value;}});}
+})();
+</script></body></html>
