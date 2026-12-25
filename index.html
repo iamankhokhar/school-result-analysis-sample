@@ -2284,39 +2284,60 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
   const isBelow = (result, opt) => result.percent !== null && result.percent < opt.attention_percent - EPS;
   const needsAttention = (result, opt) => isBelow(result, opt) || result.weak.length >= opt.weak_subjects;
 
-  /* The headline figures of one test (test_average). */
-  function testFigures(sheets, opt) {
+  /* The results that an average over several groups may use. A group too small to have its own average stays out:
+     from the average of all and those of the others it could be worked out again. Small groups go in together when
+     they make a large one, and groups that are all small stay as they are, since then the whole is judged by its size.
+     groups: lists of percentages, one for each group. -> {used, left}, both lists of groups. */
+  function averaged(groups, least) {
+    const small = groups.filter(g => g.length < least), few = small.reduce((n, g) => n + g.length, 0);
+    return few > 0 && few < least && small.length < groups.length ? { used: groups.filter(g => g.length >= least), left: small } : { used: groups, left: [] };
+  }
+  const sizeOf = groups => groups.reduce((n, g) => n + g.length, 0);
+  const averageOf = ({ used, left }) => ({ average: mean([].concat(...used)), averagedOver: sizeOf(used), notAveraged: sizeOf(left) });
+
+  /* The headline figures of one test (test_average). least = the smallest group that has an average. The sections
+     make the classes and the classes the school, each by averaged(); the counts are of everybody. */
+  function testFigures(sheets, opt, least) {
     const home = countOnce(sheets, opt), people = [...home.values()], percents = people.map(x => x.result.percent).filter(p => p !== null);
     const byClass = new Map();
-    for (const x of people) getOrAdd(byClass, x.sheet.classNo, () => []).push(x.result.percent);
+    for (const x of people) {
+      const one = getOrAdd(byClass, x.sheet.classNo, () => ({ students: 0, sections: new Map() })), results = getOrAdd(one.sections, x.sheet.section, () => []);
+      one.students++;
+      if (x.result.percent !== null) results.push(x.result.percent);
+    }
+    const parts = [], classes = new Map([...byClass].map(([c, one]) => {
+      const { used, left } = averaged([...one.sections.values()], least);
+      parts.push([].concat(...used), [].concat(...left));
+      return [c, { ...averageOf({ used, left }), students: one.students, appeared: sizeOf([...one.sections.values()]) }];
+    }));
     return {
-      home, percents, average: mean(percents), students: home.size, appeared: percents.length, ...everySubject(people, opt),
+      home, percents, ...averageOf(averaged(parts.filter(g => g.length), least)), students: home.size, appeared: percents.length, ...everySubject(people, opt),
       attention: people.filter(x => needsAttention(x.result, opt)).length, sheets: sheets.length,
-      classes: new Map([...byClass].map(([c, all]) => {
-        const sat = all.filter(p => p !== null);
-        return [c, { average: mean(sat), students: all.length, appeared: sat.length }];
-      })),
+      classes,
     };
   }
 
   /* Every appearing student's percentage in each subject of one test, all sections together (subject_pools).
-     passedOf = those of them in a class with a pass rule for this kind of test; `passed` is out of these. */
-  function subjectPools(sheets, opt) {
+     passedOf = those of them in a class with a pass rule for this kind of test; `passed` is out of these. The average
+     is by averaged(), over the sections. */
+  function subjectPools(sheets, opt, least) {
     const pools = new Map(), home = countOnce(sheets, opt);
     for (const sheet of sheets) {
       const passPercent = passMark(opt, sheet.classNo), counts = hasLine(opt, sheet.classNo, sheet.kind);
       for (const s of sheet.subjects) {
         if (!s.max) continue;
-        const pool = getOrAdd(pools, s.key, () => ({ key: s.key, name: s.name, percents: [], passed: 0, passedOf: 0 }));
+        const pool = getOrAdd(pools, s.key, () => ({ key: s.key, name: s.name, percents: [], groups: new Map(), passed: 0, passedOf: 0 }));
         s.marks.forEach((m, i) => {
           if (m === null || m === 'A' || home.get(sheet.who[i]).sheet !== sheet) return;
           pool.percents.push(m / s.max * 100);
+          getOrAdd(pool.groups, sheet, () => []).push(m / s.max * 100);
           if (!counts) return;
           pool.passedOf++;
           if (passed(m, s.max, passPercent)) pool.passed++;
         });
       }
     }
+    for (const pool of pools.values()) Object.assign(pool, averageOf(averaged([...pool.groups.values()], least)));
     return pools;
   }
 
@@ -2369,7 +2390,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     testBaseline: ['Fewest earlier unit tests or exams to compare with', 'With fewer than this, no repeated change is judged.'],
     testBaselineMost: ['Most earlier unit tests or exams to compare with', 'Tests older than these are left out of the comparison.'],
     blockShare: ['Share of the tests a student must have sat to be compared', 'The report says two of every three tests. Using the same share for 4 to 6 tests is our choice.'],
-    minShow: ['Smallest group that gets an average', 'Based on common practice and our judgement.'],
+    minShow: ['Smallest group that gets an average', 'Based on common practice and our judgement. A smaller group also stays out of any average it could be worked back from.'],
     minFlag: ['Smallest group that can give a sign', 'Counts only the students who can be compared. Based on common practice and our judgement.'],
     minTeacher: ['Smallest section compared on a teacher page', 'Each of the sections needs this many students. Based on common practice and our judgement.'],
     groupChange: ['Shift that means the group has changed, in spreads', 'Compares the earlier marks of the students who stayed with those of the full section. The limit is borrowed from a US research standard made for another purpose.'],
@@ -2826,6 +2847,12 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     }
 
     /* Said once on a page when a place is chosen and that leaves students out: the verdicts still describe whole sections. */
+    /* Said once beside the averages when averaged() has left somebody out of one of them. */
+    const smallest = () => `${set.minShow - 1} or fewer`;
+    const averageNote = figures => figures.some(x => x.notAveraged > 0) ? `Some averages leave out class sections with ${smallest()} students here` : null;
+    const papersNote = papers => papers.some(p => p.appeared < set.minShow) && papers.some(p => p.appeared >= set.minShow)
+      ? `Some averages leave out papers with ${smallest()} results` : null;
+
     const scopeNote = (session, tests, f) => f.places && tests.some(t => t.sheets.some(s => inSections(f, s.c, s.s) && s.who.some(p => !fromPlaces(f, session, p))))
       ? 'This verdict is for the whole section, not only the students from the chosen place' : null;
 
@@ -3338,8 +3365,8 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     function analyse(session, test, f, sheetsOf) {
       const sections = [], moves = [], previousNames = new Map(), judged = [];
       const lists = { needsHelp: [], belowLine: [], unusualFall: [], improved: [], absent: [] };
-      const pools = subjectPools(sheetsOf(test), opt), teacherRows = new Map(), weakOf = new Map();
-      const figures = testFigures(sheetsOf(test), opt), view = lineInView(sheetsOf(test), test.kind, opt, classTitle), one = helpNote(view) !== null;
+      const pools = subjectPools(sheetsOf(test), opt, set.minShow), teacherRows = new Map(), weakOf = new Map();
+      const figures = testFigures(sheetsOf(test), opt, set.minShow), view = lineInView(sheetsOf(test), test.kind, opt, classTitle), one = helpNote(view) !== null;
       let canJudge = false;
 
       for (const { sheet, earlier, now, before, where } of figuresOf(session, test, sheetsOf)) {
@@ -3421,8 +3448,8 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       return {
         sections, lists, moves, figures, view, canJudge, previousTest: commonest(previousNames), verdicts: judgeAll(judged, test.kind, isFirst(session, test)),
         subjects: [...pools.values()].filter(s => s.percents.length)
-          .map(s => ({ key: s.key, name: s.name, average: mean(s.percents), appeared: s.percents.length, passed: s.passedOf ? s.passed : null,
-            passedOf: s.passedOf, passRate: s.passedOf ? s.passed / s.passedOf * 100 : null, lineShort: view.line.short, ...shown(s.percents.length, set) }))
+          .map(s => ({ key: s.key, name: s.name, average: s.average, notAveraged: s.notAveraged, appeared: s.percents.length, passed: s.passedOf ? s.passed : null,
+            passedOf: s.passedOf, passRate: s.passedOf ? s.passed / s.passedOf * 100 : null, lineShort: view.line.short, ...shown(s.averagedOver, set) }))
           .sort((a, b) => b.average - a.average),
         teachers: [...teacherRows.keys()].filter(t => t).sort(compare).map(t => teacherBlock(t, teacherRows.get(t), sections, beside, weakIn)),
         unassigned: teacherRows.get('') || [],
@@ -3535,26 +3562,26 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
        for each subject. A subject that was not in a test has no average there (null, not zero). */
     function trends(session, test, sheetsOf) {
       const upTo = session.tests.slice(0, session.tests.indexOf(test) + 1).filter(t => t.kind === test.kind);
-      const figures = upTo.map(t => testFigures(sheetsOf(t), opt));
+      const figures = upTo.map(t => testFigures(sheetsOf(t), opt, set.minShow));
       const classes = [...new Set(figures.flatMap(x => [...x.classes.keys()]))].sort((a, b) => a - b);
-      const pools = upTo.map(t => subjectPools(sheetsOf(t), opt)), subjects = new Map();
+      const pools = upTo.map(t => subjectPools(sheetsOf(t), opt, set.minShow)), subjects = new Map();
       for (const pool of pools) {
         for (const s of pool.values()) if (s.percents.length && !subjects.has(s.key)) subjects.set(s.key, s.name);
       }
       return {
         trend: upTo.map((t, i) => ({ test: t.key, testName: t.name, day: t.day,
-          subjects: subjectsCovered(sheetsOf(t)), average: figures[i].average,
+          subjects: subjectsCovered(sheetsOf(t)), average: figures[i].average, notAveraged: figures[i].notAveraged,
           students: figures[i].students, appeared: figures[i].appeared, passedAll: figures[i].passedAll,
           satAll: figures[i].satAll, missedPaper: figures[i].missedPaper,
-          attention: figures[i].attention, sheets: figures[i].sheets, ...shown(figures[i].appeared, set) })),
+          attention: figures[i].attention, sheets: figures[i].sheets, ...shown(figures[i].averagedOver, set) })),
         classTrend: classes.map(c => ({ classNo: c, label: classTitle(c), points: upTo.map((t, i) => {
           const one = figures[i].classes.get(c);
-          return { test: t.key, testName: t.name, average: one ? one.average : null, students: one ? one.students : 0, ...shown(one ? one.appeared : 0, set),
+          return { test: t.key, testName: t.name, average: one ? one.average : null, notAveraged: one ? one.notAveraged : 0, students: one ? one.students : 0, ...shown(one ? one.averagedOver : 0, set),
             subjects: subjectsCovered(sheetsOf(t).filter(s => s.classNo === c)) };
         }) })),
         subjectTrend: [...subjects].map(([key, name]) => ({ key, name, points: upTo.map((t, i) => {
-          const percents = pools[i].has(key) ? pools[i].get(key).percents : [];
-          return { test: t.key, testName: t.name, average: mean(percents), appeared: percents.length, ...shown(percents.length, set) };
+          const pool = pools[i].get(key) || { average: null, notAveraged: 0, averagedOver: 0, percents: [] };
+          return { test: t.key, testName: t.name, average: pool.average, notAveraged: pool.notAveraged, appeared: pool.percents.length, ...shown(pool.averagedOver, set) };
         }) })),
       };
     }
@@ -3666,12 +3693,12 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       const main = analyse(useSession, useTest, f, sheetsOf);
       const sheets = test ? sheetList(session, test, f) : [];
       const { needsAction, standOutAll, goodNews, ...counts } = main.verdicts, { figures, view } = main, help = helpTotals(view, main.lists, figures.appeared);
-      const followUp = followUps(useSession, useTest, f, main.previousTest);
+      const followUp = followUps(useSession, useTest, f, main.previousTest), lines = trends(useSession, useTest, sheetsOf);
 
       return {
         session: useSession.name, test: useTest.key, testName: useTest.name, kind: useTest.kind, day: useTest.day,
         totals: {
-          students: figures.students, inView: figures.students, sat: figures.appeared, sections: main.sections.length, average: figures.average, ...shown(figures.appeared, set),
+          students: figures.students, inView: figures.students, sat: figures.appeared, sections: main.sections.length, average: figures.average, notAveraged: figures.notAveraged, ...shown(figures.averagedOver, set),
           change: mean(main.moves), changeShow: shown(main.moves.length, set).show, compared: main.moves.length, previousTest: main.previousTest,
           passedAll: figures.passedAll, satAll: figures.satAll, missedPaper: figures.missedPaper, toCheck: figures.toCheck, missedWords: figures.missedWords, notCounted: figures.notCounted,
           appeared: figures.appeared, ...help,
@@ -3680,7 +3707,8 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
           ...counts, sheetsReceived: sheets.filter(s => s.received).length, sheetsExpected: sheets.length,
         },
         line: view.line, legend: LEGEND, scopeNote: scopeNote(useSession, [useTest], f),
-        ...trends(useSession, useTest, sheetsOf),
+        averageNote: averageNote([figures, ...lines.trend, ...main.subjects, ...[...lines.classTrend, ...lines.subjectTrend].flatMap(x => x.points)]),
+        ...lines,
         bands: byBand(figures.percents),
         subjects: main.subjects,
         sections: main.sections,
@@ -3962,7 +3990,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 
       const subjects = group(papers, p => p.subjectKey).map(list => ({ key: list[0].subjectKey, name: list[0].subject, papers: list.length, ...schoolPapers(list),
         points: tests.map(({ test }) => ({ test: test.key, name: test.name, day: test.day, ...schoolPapers(list.filter(p => p.test === test)) })) }));
-      const figures = tests.map(({ sheets }) => testFigures(sheets, opt));
+      const figures = tests.map(({ sheets }) => testFigures(sheets, opt, set.minShow));
 
       const { canJudge, ...lists } = periodLists(people, kind, view), sat = [...people.values()].filter(one => one.papers).length, help = helpTotals(view, lists.students, sat);
       const listed = tests.map(({ test, sheets }) => ({ key: test.key, name: test.name, day: test.day,
@@ -3976,8 +4004,8 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
           sectionsFalling: sections.filter(s => s.status === 'falling').length,
           sectionsRising: sections.filter(s => s.status === 'rising').length, ...counts,
           ...help, unusualFall: canJudge ? lists.students.unusualFall.length : null },
-        line: view.line, legend: LEGEND, scopeNote: scopeNote(session, tests.map(t => t.test), f),
-        byTest: figures.map((x, i) => ({ ...listed[i], average: x.average, appeared: x.appeared, ...shown(x.appeared, set) })),
+        line: view.line, legend: LEGEND, scopeNote: scopeNote(session, tests.map(t => t.test), f), averageNote: papersNote(papers),
+        byTest: figures.map((x, i) => ({ ...listed[i], average: x.average, notAveraged: x.notAveraged, appeared: x.appeared, ...shown(x.averagedOver, set) })),
         subjects, sections, needsAction, standOutAll, goodNews,
         ...prioritiesOf({ standOutAll, followUp: null, sheets: null, totals: { ...counts, ...help }, view, tests: tests.map(t => t.test), over: true }),
         teacherNotes: teacherNotes(kind), teachers, ...lists,
@@ -5565,6 +5593,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
   const changeOf = (x, fmt) => `<span class="dl na"${has(change(x)) ? '' : ` title="${has(x.change) ? FEW : 'No earlier test to compare with'}"`}>${shownChange(x, fmt)}</span>`;
   /* The engine's word for the 33% line, and the count of results that reach it. */
   const lineWord = (x, r) => x.lineShort || (r.line && r.line.short) || 'At or above the line';
+  const partial = (r, fmt) => r.averageNote ? `<p class="based">${fmt.esc(r.averageNote)}</p>` : '';
   const judged = r => r.sections.some(s => s.status === 'falling' || s.status === 'rising');
   const scope = (r, fmt) => r.scopeNote ? `<p class="based">${fmt.esc(r.scopeNote)}</p>` : '';
 
@@ -5632,7 +5661,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         <b>${fmt.pct(s.average)}</b>${changeOf(s, fmt)}`}<span class="st">${verdict.status(s)}</span>${icon('right')}</button></li>`).join('');
     return `<section class="card a-list${all.some(s => verdict.status(s)) ? ' judged' : ''}" data-list>
       <header><h2>Class sections</h2>${average === null ? '' : `<span class="key ref-key">Average ${fmt.pct(average)}</span>`}</header>
-      <ul class="ranked">${rows}</ul>${based(basis.below, fmt)}${judged(r) ? scope(r, fmt) : ''}
+      <ul class="ranked">${rows}</ul>${based(basis.below, fmt)}${partial(r, fmt)}${judged(r) ? scope(r, fmt) : ''}
       ${all.length > SHOWN ? `<button type="button" class="link all" data-all>Show all ${all.length}${icon('down')}</button>` : ''}
     </section>`;
   }
@@ -5779,7 +5808,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     return `<div class="v-classes">${r.subjects.length === 1 ? `<p class="lead"><span class="chip subj">${ctx.fmt.esc(r.subjects[0].name)}</span></p>` : ''}
       <section class="card a-chart">${periodChart(r, ctx.fmt)}</section>
       <section class="card a-perf"><header><h2>Class sections</h2></header>
-        <ul class="perf" style="--rows:${Math.ceil(r.sections.length / 2)}">${periodRows(r, ctx)}</ul>${based(basisIn(r.sections, r).below, ctx.fmt)}${judged(r) ? scope(r, ctx.fmt) : ''}</section>
+        <ul class="perf" style="--rows:${Math.ceil(r.sections.length / 2)}">${periodRows(r, ctx)}</ul>${based(basisIn(r.sections, r).below, ctx.fmt)}${partial(r, ctx.fmt)}${judged(r) ? scope(r, ctx.fmt) : ''}</section>
       ${rounds ? `<section class="card a-turns">${rounds}</section>` : ''}</div>`;
   }
 
@@ -6267,6 +6296,9 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     return `<section class="card"><header><h2>Class sections</h2><span class="key">Average</span></header>${body}</section>`;
   }
 
+  /* What the figures above it leave out, in the engine's words. */
+  const leftOut = (r, fmt) => [r.line && r.line.note, r.averageNote].filter(Boolean).map(x => `<p class="says-note">${fmt.esc(x)}</p>`).join('');
+
   // ---------------------------------------------------------------- one test
 
   function renderTest(r, ctx) {
@@ -6276,7 +6308,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     // the change from the earlier average that the page itself shows, so that the figures agree
     const points = trendPoints(r, ctx).points, last = points[points.findIndex(p => p.testName === r.testName) - 1];
     const before = last && last.testName === against && has(last.average) ? last.average : t.average - t.change;
-    const moved = t.show === false ? FEW : !has(change(t)) || !against ? many(sat, 'student') : `${fmt.change(before, t.average)} from ${fmt.esc(against)}`;
+    const moved = t.show === false ? FEW : !has(change(t)) || !against ? (t.notAveraged ? `${sat - t.notAveraged} of ${many(sat, 'student')}` : many(sat, 'student')) : `${fmt.change(before, t.average)} from ${fmt.esc(against)}`;
     const falls = !has(t.unusualFall) ? `of ${many(sat, 'student')}` : t.unusualFall ? many(t.unusualFall, 'unusual fall') : 'No unusual falls';
     const missing = r.sheets.filter(s => !s.received);
     // needing help is two subjects or more, so with one subject the tile counts those below its line
@@ -6289,7 +6321,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     : tile('t3', 'hand', 'Need help', fmt.num(t.needsHelp), '', dots(t.needsHelp, t.appeared), falls, 'students')}
         ${tile('t4', 'sheets', 'Sheets received', t.sheetsReceived, ` / ${t.sheetsExpected}`, cells(t.sheetsReceived, t.sheetsExpected),
     !missing.length ? 'All sheets in' : missing.length === 1 ? `${fmt.esc(missing[0].title)} missing` : `${missing.length} sheets missing`, 'sheets')}
-      </section>${r.line && r.line.note ? `<p class="says-note">${fmt.esc(r.line.note)}</p>` : ''}
+      </section>${leftOut(r, fmt)}
       <div class="grid"><div class="stack">${startCard(r, ctx)}${trendCard(r, ctx)}</div>
         <div class="stack"><section class="card"><header><h2>Result bands</h2></header>${late('bands', 200)}</section>${sectionsCard(r, fmt)}</div></div>`;
   }
@@ -6331,7 +6363,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         ${tile('t1', 'gauge', 'Average so far', ...average(few ? null : t.average), wave(tests.map(p => p.average)), few ? FEW : `${fmt.num(t.students)} students`, 'classes')}
         ${tile('t2', 'check', fmt.esc(lineOf(r).rateLabel), ...average(few ? null : t.passRate), ring(few ? null : t.passRate), few ? FEW : 'of all papers written', 'students')}
         ${standOutTile(r, fmt)}
-      </section>
+      </section>${leftOut(r, fmt)}
       <div class="grid"><div class="stack">${startCard(r, ctx)}
         <section class="card" data-trend><header><h2>Average by test</h2></header>${
   tests.length && !tests.some(p => has(p.average)) ? `<p class="none">${FEW}</p>` : tests.length > 1 ? late('trend', 192) : '<p class="none">The chart starts with the second test.</p>'}</section></div>
@@ -6592,7 +6624,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       + (items.length ? block('Also stands out', `<table class="tbl compared"><tbody>${items.map(x => `<tr><td><strong>${fmt.esc(x.label)}</strong></td><td>${fmt.esc(x.type === 'sections-apart' ? capital(x.verdict) : x.words)}</td><td class="r">${verdict(x, fmt)}</td></tr>`).join('')}</tbody></table>`) : '')
       + `<p>${fmt.esc([checkedLine(t, told), stop(t.notCheckedWords)].filter(Boolean).join(' '))}</p>${scope(r, fmt)}`
       + `<div class="pair">${trendOf(r, ctx)}${r.bands ? block('Result bands, students', bandRows(r.bands, r.totals.show)) : ''}</div>`
-      + foot([stop(line.note), legend(r, first.concat(items)), manyTests(first), samePaper(all, ctx)], fmt);
+      + foot([stop(line.note), stop(r.averageNote), legend(r, first.concat(items)), manyTests(first), samePaper(all, ctx)], fmt);
   }
 
   // ---------------------------------------------------------------- class report
@@ -6678,7 +6710,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
           + (r.subjects.length > 1 ? `<div class="whole">${block('Subjects', table([['Subject', s => `<strong>${fmt.esc(s.name)}</strong>`], ['Average', s => `<b>${average(s, fmt)}</b>`, 'r'], [fmt.esc(line.short), s => known(s.passed) ? `${s.passed} of ${s.appeared}` : '–', 'r']], inClassOrder(r)))}</div>` : '')
           + block('Class sections', table([['Class section', s => `<strong>${fmt.esc(s.title)}</strong>`], ['Students', s => s.students, 'r'], ['Average', s => `<b>${average(s, fmt)}</b>`, 'r'],
             ['Change', s => plain(s, fmt), 'r']], r.sections))
-          + foot([stop(line.note), legend(r, stand), manyTests(stand), samePaper(stand, ctx)], fmt);
+          + foot([stop(line.note), stop(r.averageNote), legend(r, stand), manyTests(stand), samePaper(stand, ctx)], fmt);
       },
       csv: r => ({ headers: ['Class section', 'Students', 'Average %', 'Earlier %', 'Change'],
         rows: r.sections.map(s => [s.title, s.students, averageCsv(s), s.previousShow === false ? '' : round(s.previous), round(stepOf(s))]) }),
