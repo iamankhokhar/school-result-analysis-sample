@@ -336,27 +336,20 @@ h2{font-size:16px;line-height:24px;font-weight:700;letter-spacing:-.01em}
 }
 /* ---------- phone ---------- */
 @media screen and (max-width:699px){
-  .glow{inset:0 0 auto;width:auto;height:280px;background:radial-gradient(260px 200px at 10% 0,rgba(31,99,242,.22),transparent 70%),radial-gradient(260px 200px at 95% 0,rgba(122,69,240,.18),transparent 70%)}
+  .glow{display:none}
   .side{display:none}
-  .m{display:block}
-  main{margin:0;padding:0 16px 104px}
+  main{margin:0;padding:0 16px calc(88px + env(safe-area-inset-bottom))}
   html:has(.panel[open]){overflow:hidden}
-  .top{position:sticky;top:0;height:calc(60px + env(safe-area-inset-top));margin:0 -16px;padding:env(safe-area-inset-top) 16px 0;gap:12px;background:rgba(246,247,252,.78);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5)}
-  .top .logo{display:grid;width:36px;height:36px}
-  .ttl{flex:1;display:block}
-  .ttl p{font-size:12px;line-height:16px}
+  .top{position:sticky;top:0;height:calc(52px + env(safe-area-inset-top));margin:0 -16px;padding:env(safe-area-inset-top) 4px 0 16px;gap:0;background:var(--canvas)}
   h1{font-size:20px;line-height:24px}
-  .export{width:44px;height:44px;padding:0;justify-content:center}.export span{display:none}
   .filters,.clear{display:none}
-  .fbar{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 16px;scrollbar-width:none}
+  .fbar{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
   .fbar::-webkit-scrollbar{display:none}
-  .fbar .f{height:44px;width:auto;flex:none;padding:0 16px;font-weight:600}
-  .fbar .f .i{margin:0;width:20px;height:20px;color:inherit}
   .pop{max-width:calc(100vw - 32px)}
   .opt{min-height:44px}
   .btn,.inp{min-height:44px}.inp{font-size:16px}
-  .panel{inset:auto 0 0;width:100%;max-height:88dvh;border-radius:var(--r-card) var(--r-card) 0 0;--dx:0px;--dy:40px}
-  .panel>header{padding:16px 16px 12px}.panel .x{width:44px;height:44px}
+  .panel{inset:auto 0 0;width:100%;max-height:88dvh;border-radius:var(--r-card) var(--r-card) 0 0}
+  .panel>header{padding:20px 16px 8px}.panel .x{width:44px;height:44px}
   .panel .body{padding:4px 16px max(24px,env(safe-area-inset-bottom))}
   .panel>footer{padding-bottom:max(16px,env(safe-area-inset-bottom))}
   .empty{min-height:360px}
@@ -389,13 +382,12 @@ h2{font-size:16px;line-height:24px;font-weight:700;letter-spacing:-.01em}
   .link{height:44px}
   .card:has(.act)>header{margin-bottom:0}
   .card:has(.act){padding-bottom:8px}
-  .tabs{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;z-index:6;inset:auto 0 0;padding:8px 8px max(16px,env(safe-area-inset-bottom));
-    background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);border-top:1px solid rgba(20,23,46,.08)}
-  .tabs :is(a,button){display:grid;justify-items:center;gap:2px;font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);padding:2px 0;border-radius:12px}
-  .tabs span{width:52px;height:30px;border-radius:15px;display:grid;place-items:center}
+  .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:6;inset:auto 0 0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .tabs :is(a,button){display:grid;justify-items:center;align-content:center;gap:2px;height:52px;padding:0;font-size:12px;line-height:16px;font-weight:600;color:var(--ink-2);border-radius:12px}
+  .tabs span{width:52px;height:30px;border-radius:15px;display:grid;place-items:center;transition:background .12s}
   .tabs :active span{background:var(--soft)}
-  .tabs [aria-current]{color:#1A54D4}
-  .tabs [aria-current] span{background:var(--blue);color:#fff}
+  .tabs [aria-current]{color:var(--link)}
+  .tabs [aria-current] span{background:var(--tint)}
 }
 
 /* ---------- paper ---------- */
@@ -1517,6 +1509,494 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 .v-methods .part>div{padding:12px 0 24px}
 .v-methods .part .sureness{margin-bottom:24px}
 @media screen and (max-width:1079px){.v-methods .signs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<style>
+/* The phone layouts: shared parts. Everything here is inside one media query, so no computer sees it.
+   A page's own phone rules go in phone/<page>.css under .p-<page>. Tokens (colours, radii) are those of app.css.
+
+   Measures: 16px page margin, 12px between blocks, 44px smallest touch target, 16px for what is read first,
+   14px for text, 13px for the quiet line under it. Nothing smaller than 12px. One accent (blue); the red and
+   amber chips only for the engine's signs.
+
+     .p-card                    white block; > h2 (.p-h) inside, 16px padding
+     .p-h                       heading row of a block: h2 + .link or .key
+     .p-hero                    the one figure of a page: .p-big, .p-note, and a small chart at the right
+     .p-stats > *               two or three figures in one row, divided by hairlines: b, span. A button or link when it opens something
+     .p-rows > li > .p-row      list row, whole width tappable, at least 56px: .p-main (strong + small), .p-end (b + small), icon right
+     .p-group                   small heading between rows that share something ("Below 33% in 5 subjects")
+     .p-seg                     sideways scrolling choice under the header (aria-pressed); .n is a count
+     .p-fine                    one quiet line at the end of a block */
+@media screen and (max-width:699px){
+  .p-card{background:var(--card);border-radius:20px;padding:16px;box-shadow:var(--shadow);margin-top:12px;min-width:0}
+  .p-card:first-child{margin-top:0}
+  .p-h{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px;margin-bottom:8px}
+  .p-h h2{font-size:17px;line-height:24px;font-weight:700;letter-spacing:-.01em}
+  .p-h .key{font-size:13px;color:var(--ink-2)}
+  .p-h .link{height:44px;margin:-10px 0}
+  .p-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:0 16px}
+  .p-hero .p-label{grid-column:1/-1;font-size:14px;color:var(--ink-2)}
+  .p-big{font-size:44px;line-height:52px;font-weight:700;letter-spacing:-.03em}
+  .p-big small{font-size:22px;letter-spacing:0;font-weight:600;margin-left:2px}
+  .p-note{font-size:14px;line-height:20px;color:var(--ink-2)}
+  .p-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:12px -16px -16px;border-top:1px solid var(--line)}
+  .p-stats>*{display:grid;align-content:start;gap:2px;min-height:64px;padding:12px 8px 12px 16px;text-align:left;color:inherit}
+  .p-stats>*+*{border-left:1px solid var(--line)}
+  .p-stats b{font-size:20px;line-height:24px;font-weight:700;letter-spacing:-.01em}
+  .p-stats b small{font-size:13px;font-weight:600;letter-spacing:0;color:var(--ink-2)}
+  .p-stats span{font-size:12px;line-height:16px;color:var(--ink-2)}
+  .p-rows{margin:0 -16px}
+  .p-rows>li+li>.p-row{box-shadow:inset 0 1px 0 var(--line)}
+  .p-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:left;color:inherit;background:none}
+  .p-main{flex:1;min-width:0;display:grid;gap:2px}
+  .p-main strong{font-size:16px;line-height:22px;font-weight:600;letter-spacing:-.01em}
+  .p-main small{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-end{flex:none;display:grid;justify-items:end;gap:2px;text-align:right}
+  .p-end b{font-size:16px;line-height:22px;font-weight:700}
+  .p-end small{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-row>.i:last-child{width:16px;height:16px;color:#8A90A6;margin-right:-4px}
+  .p-group{padding:16px 16px 4px;font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2)}
+  .p-group:first-child{padding-top:4px}
+  .p-seg{display:flex;gap:8px;overflow-x:auto;margin:-6px -16px 6px;padding:6px 16px;scrollbar-width:none;scroll-padding:16px;overscroll-behavior-x:contain}
+  .p-seg::-webkit-scrollbar{display:none}
+  .p-seg button{flex:none;height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:inset 0 0 0 1px #DCDFEA;font-size:14px;font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .p-seg button[aria-pressed=true]{background:var(--ink);box-shadow:none;color:#fff}
+  .p-seg .n{font-weight:700}
+  .p-fine{font-size:13px;line-height:18px;color:var(--ink-2);margin-top:8px}
+  :is(.p-row,.p-stats>button,.p-stats>a,.p-seg button){-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .12s}
+  :is(.p-row,.p-stats>button,.p-stats>a):active{background:var(--soft)}
+}
+@media (prefers-reduced-motion:reduce){:is(.p-row,.p-seg button){transition:none}}
+</style>
+<style>
+/* Admissions on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-admissions .p-label{font-weight:500;line-height:20px}
+  .p-admissions .p-row{align-items:flex-start}
+  .p-admissions .lone{padding:0;overflow:hidden}
+  .p-admissions .lone .p-row{align-items:center}
+  .p-admissions .share{display:block;height:4px;margin-top:4px;border-radius:2px;background:var(--soft);overflow:hidden}
+  .p-admissions .share u{display:block;height:100%;border-radius:2px;background:#9DA8D3}
+  .p-admissions .show-all{display:block;width:calc(100% + 32px);min-height:48px;margin:0 -16px -12px;border-top:1px solid var(--line);font-weight:600;color:var(--link)}
+  .p-admissions .show-all:active{background:var(--soft)}
+  .p-admissions [hidden]{display:none}
+  .p-admissions .notes{display:grid;gap:8px;padding:16px 16px 0;font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-admissions .notes .foot{margin:0;padding:0;font:inherit}
+}
+</style>
+<style>
+/* Classes on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-classes .p-seg{padding-block:6px;margin-block:-6px 6px}
+  .p-classes .which button{height:44px;min-width:44px;background:none}
+  .p-classes .which button[aria-pressed=true]{background:var(--tint);color:var(--link);box-shadow:inset 0 0 0 1px var(--link)}
+  .p-classes .by-class{margin:0 -16px}
+  .p-classes .by-class>li{display:grid;grid-template-columns:84px minmax(0,1fr);border-top:1px solid var(--line)}
+  .p-classes .by-class h3{padding:10px 0 0 16px;font-size:14px;line-height:20px;font-weight:600}
+  .p-classes .cells{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr))}
+  .p-classes .cells button{position:relative;display:grid;align-content:start;justify-items:start;gap:0;min-height:58px;padding:8px 4px 8px 8px;text-align:left;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background .12s}
+  .p-classes .cells button:active{background:var(--soft)}
+  .p-classes .cells button>.i{position:absolute;top:9px;right:8px;width:14px;height:14px;color:#8A90A6}
+  .p-classes .cells .nm,.p-classes .cells small{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-classes .cells .nm{max-width:calc(100% - 20px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .p-classes .fg{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+  .p-classes .fg b{font-size:16px;line-height:22px;font-weight:700}
+  .p-classes .cells .chip{margin:4px 0 0;justify-self:start}
+  .p-classes .few{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-classes .few-big{font-size:20px;line-height:28px;font-weight:700}
+  .p-classes .p-row{min-height:52px}
+  .p-classes .p-row .bar{flex:0 0 96px;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+  .p-classes .p-row .bar i{display:block;height:100%;border-radius:4px;background:var(--c2)}
+  .p-classes .p-row .p-end{width:56px}
+  .p-classes .rounds{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  .p-classes .rounds :is(th,td){padding:10px 0 10px 8px;text-align:right;vertical-align:top;font-size:16px;line-height:22px}
+  .p-classes .rounds td{font-weight:700}
+  .p-classes .rounds th:first-child{text-align:left;padding-left:0;font-weight:600}
+  .p-classes .rounds thead th{padding-block:0 6px;font-size:13px;line-height:18px;font-weight:500;color:var(--ink-2)}
+  .p-classes .rounds small{display:block;font-size:13px;line-height:18px;font-weight:400;color:var(--ink-2)}
+  .p-classes .rounds tbody tr:not(.why){border-top:1px solid var(--line)}
+  .p-classes .rounds .why td{padding:0 0 10px;text-align:left;font-size:13px;line-height:18px;font-weight:400;color:var(--ink-2)}
+  .p-classes.in-drawer h3{margin:20px 0 12px;font-size:16px;line-height:22px;font-weight:700}
+}
+@media (prefers-reduced-motion:reduce){.p-classes .cells button{transition:none}}
+</style>
+<style>
+/* Methods on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-methods .basics{display:grid;gap:16px}
+  .p-methods .basics li{display:flex;gap:14px;font-size:16px;line-height:22px;font-weight:600}
+  .p-methods .basics .i{flex:none;width:22px;height:22px;color:var(--blue)}
+  .p-methods .signs{display:grid;gap:12px}
+  .p-methods .signs li{position:relative;padding-left:22px}
+  .p-methods .signs li::before{content:"";position:absolute;left:0;top:6px;width:10px;height:10px;border-radius:3px;background:var(--sign,#8A90A8)}
+  .p-methods .signs .is-strong{--sign:var(--rose)}
+  .p-methods .signs .is-early{--sign:var(--c5)}
+  .p-methods :is(.signs,.refuses) strong{display:block;font-size:16px;line-height:22px;font-weight:600}
+  .p-methods :is(.signs,.refuses) p{margin-top:2px;font-size:14px;line-height:20px;color:var(--ink-2)}
+  .p-methods .points{display:grid;gap:12px;font-size:16px;line-height:22px}
+  .p-methods .points li{position:relative;padding-left:22px}
+  .p-methods .points li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:#8A90A8}
+  .p-methods .refuses li{padding:12px 0}
+  .p-methods .refuses li:first-child{padding-top:0}
+  .p-methods .refuses li+li{border-top:1px solid var(--line)}
+  .p-methods .lone{padding:0;overflow:hidden}
+  .p-methods .lone .p-rows{margin:0}
+  .p-methods .p-group{padding:20px 0 4px;font-size:14px}
+  .p-methods li+li>details{box-shadow:inset 0 1px 0 var(--line)}
+  .p-methods summary{list-style:none;cursor:pointer}
+  .p-methods summary::-webkit-details-marker{display:none}
+  .p-methods summary>.i{transition:transform .15s}
+  .p-methods details[open]>summary>.i{transform:rotate(180deg)}
+  .p-methods .in{margin:0 16px 12px;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:14px;line-height:20px}
+  .p-methods .in dl{display:grid;gap:8px}
+  .p-methods .in p+dl{margin-top:12px}
+  .p-methods .in dt{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-methods .in dd{overflow-wrap:anywhere;font-weight:600}
+}
+@media (prefers-reduced-motion:reduce){.p-methods summary>.i{transition:none!important}}
+</style>
+<style>
+/* Overview on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-overview .p-label{font-weight:500;line-height:20px}
+  .p-overview .p-hero .ch-spark{margin-bottom:14px}
+  .p-overview .few-big{font-size:20px;line-height:28px;font-weight:700;padding:8px 0}
+  .p-overview .says-note{margin:8px 0 0;font-size:13px;line-height:18px}
+  .p-overview .start{padding-bottom:12px}
+  .p-overview .start .p-h{margin-bottom:0}
+  .p-overview .start .says-note{margin:4px 0}
+  .p-overview .top-line{display:flex;align-items:center;gap:8px;min-width:0}
+  .p-overview .top-line strong{min-width:0}
+  .p-overview .top-line .chip{flex:none;line-height:20px;padding:0 8px}
+  .p-overview .figs{display:flex;flex-wrap:wrap;gap:0 16px}
+  .p-overview .figs span{white-space:nowrap}
+  .p-overview .figs b{font-weight:600;color:var(--ink)}
+  .p-overview .see-all{min-height:48px;color:var(--link)}
+  .p-overview .see-all strong{font-size:14px;line-height:20px}
+  .p-overview .start .p-fine{margin-top:4px}
+  .p-overview .calm{display:flex;align-items:center;gap:12px;padding:12px 0;font-size:16px;line-height:22px;font-weight:600}
+  .p-overview .calm .i{color:var(--teal);width:24px;height:24px}
+  .p-overview .brief{padding:0;overflow:hidden}
+  .p-overview .brief .p-row{min-height:64px}
+  .p-overview .brief .i:first-child{color:var(--blue)}
+  .p-overview .stack-bar{display:flex;gap:2px;height:20px;border-radius:6px;overflow:hidden}
+  .p-overview .stack-bar i{flex:0 1 0;min-width:3px}
+  .p-overview .band-key{display:grid;grid-template:repeat(3,auto)/repeat(2,minmax(0,1fr));grid-auto-flow:column;gap:8px 24px;margin-top:16px}
+  .p-overview .band-key li{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px}
+  .p-overview .band-key i{flex:none;width:10px;height:10px;border-radius:3px}
+  .p-overview .band-key span{flex:1;min-width:0;color:var(--ink-2)}
+  .p-overview .band-key b{font-weight:700}
+  .p-overview .p-stats b small{line-height:16px}
+}
+@media screen and (max-width:379px){
+  .p-overview .band-key{column-gap:12px}
+  .p-overview .band-key li{gap:6px;font-size:13px}
+}
+</style>
+<style>
+/* Reports on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-reports .lone{padding:0;overflow:hidden}
+  .p-reports .lone .p-rows{margin:0}
+  .p-reports .lone .p-row{min-height:64px}
+  .p-reports .lone .p-row>.i:first-child{width:22px;height:22px;color:var(--blue)}
+  .p-reports .p-row.off{color:var(--ink-2)}
+  .p-reports .p-row.off>.i:first-child{color:#8A90A6}
+  .p-reports .lone .p-end small{white-space:nowrap}
+
+  .p-reports .to-list{display:inline-flex;align-items:center;gap:4px;height:44px;margin:-8px 0 0 -6px;padding-right:16px;font-size:16px;font-weight:600;color:var(--link)}
+  .p-reports .to-list .i{transform:rotate(180deg)}
+  .p-reports .to-list:active{opacity:.6}
+  .p-reports .name{margin:4px 0 16px}
+  .p-reports .name h2{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em}
+  .p-reports .name p{margin-top:4px;color:var(--ink-2)}
+  .p-reports .which{position:relative;display:block;margin-bottom:12px}
+  .p-reports .which .inp{width:100%;height:48px;padding:0 44px 0 16px;border:0;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px #DCDFEA;font-weight:600;-webkit-appearance:none;appearance:none}
+  .p-reports .which .i{position:absolute;right:16px;top:14px;color:var(--ink-2);pointer-events:none}
+  .p-reports .which~.p-card,.p-reports .name+.p-card{margin-top:0}
+  .p-reports .which~.p-card~.p-card{margin-top:12px}
+
+  .p-reports .two{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .p-reports .alone{margin:-16px;border-top:0}
+  .p-reports .two>*{min-height:80px;padding:14px 12px 14px 16px}
+  .p-reports .two>:nth-child(odd){border-left:0}
+  .p-reports .two>:nth-child(n+3){border-top:1px solid var(--line)}
+  .p-reports .two>:last-child:nth-child(odd){grid-column:1/-1}
+  .p-reports .two b{font-size:24px;line-height:28px}
+  .p-reports .two b *{font-size:inherit;line-height:inherit;font-weight:inherit}
+  .p-reports .two .few-big{font-size:16px;line-height:22px}
+  .p-reports .two>div>span{font-size:13px;line-height:18px;color:var(--ink)}
+  .p-reports .two .few{color:inherit;font-size:inherit}
+  .p-reports .two small{font-size:12px;line-height:16px;color:var(--ink-2)}
+
+  .p-reports .p-main strong .chip,.p-reports .top-line .chip{display:inline-block;line-height:20px;padding:0 8px;margin-left:8px;letter-spacing:0;vertical-align:1px}
+  .p-reports .top-line{display:flex;align-items:flex-start;justify-content:space-between}
+  .p-reports .top-line .chip{flex:none;margin-top:1px}
+  .p-reports .few-end{max-width:104px;font-size:13px;line-height:18px;font-weight:600}
+  .p-reports .p-group{margin:0 -16px}
+  .p-reports .things{margin:0 -16px}
+  .p-reports .p-note+.things{margin-top:8px}
+  .p-reports .things>li{padding:14px 16px}
+  .p-reports .things>li:first-child{padding-top:4px}
+  .p-reports .things>li+li{border-top:1px solid var(--line)}
+  .p-reports .things strong{font-size:16px;line-height:22px;font-weight:700}
+  .p-reports .things p{margin:4px 0 8px;font-size:15px;line-height:21px}
+  .p-reports .things small{display:block;font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-reports .side-line{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px;font-size:14px;line-height:20px}
+  .p-reports .side-line b{font-weight:600}
+  .p-reports .side-line>span:last-child{flex:none;font-weight:600;text-align:right}
+
+  .p-reports details{overflow:hidden}
+  .p-reports li+li>details{box-shadow:inset 0 1px 0 var(--line)}
+  .p-reports summary{list-style:none;cursor:pointer}
+  .p-reports summary::-webkit-details-marker{display:none}
+  .p-reports summary>.i{transition:transform .15s}
+  .p-reports details[open]>summary>.i{transform:rotate(180deg)}
+  .p-reports .in{margin:0 16px 12px;padding:4px 14px;border-radius:14px;background:var(--soft)}
+  .p-reports .in dl div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:8px 0;font-size:14px;line-height:20px}
+  .p-reports .in dl div+div,.p-reports .line+.line{border-top:1px solid #DFE2EC}
+  .p-reports .in dt{color:var(--ink-2)}
+  .p-reports .in dd{font-weight:600;text-align:right}
+  .p-reports .in p{font-size:14px;line-height:20px;padding-bottom:8px}
+  .p-reports .in .chip.flat{background:none;padding:0;font-size:14px;line-height:20px;white-space:normal}
+  .p-reports .line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0}
+  .p-reports .line b{font-size:15px;line-height:20px;font-weight:600}
+  .p-reports .line p,.p-reports .line small{grid-column:1/-1;padding:0}
+  .p-reports .line small{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-reports .show-all{display:block;width:calc(100% + 32px);min-height:48px;margin:0 -16px -12px;border-top:1px solid var(--line);font-weight:600;color:var(--link)}
+  .p-reports .show-all:active{background:var(--soft)}
+  .p-reports [hidden]{display:none}
+  .p-reports .notes{display:grid;gap:8px;padding:16px 16px 4px;font-size:13px;line-height:18px;color:var(--ink-2)}
+
+  .p-reports .more{overflow:hidden}
+  .p-reports .more>summary{display:flex;align-items:center;justify-content:space-between;min-height:56px;margin:-16px;padding:0 16px}
+  .p-reports .more>summary:active{background:var(--soft)}
+  .p-reports .more>summary h2{font-size:17px;line-height:24px;font-weight:700}
+  .p-reports .more[open]>summary{margin-bottom:0}
+  .p-reports .pages{display:flex;align-items:center;gap:16px}
+  .p-reports .pages .i{width:28px;height:28px;color:var(--blue)}
+  .p-reports .pages strong{font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em}
+  .p-reports .pick li{display:flex;align-items:center;gap:12px;padding:4px 0}
+  .p-reports .pick li>span{flex:0 0 72px;font-size:16px;font-weight:600}
+  .p-reports .pick div{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px}
+  .p-reports .pick a{flex:1 0 72px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--soft);font-weight:600;color:var(--link)}
+  .p-reports .pick a:active{background:#DDE3F3}
+
+  .p-reports .actions{position:sticky;z-index:3;bottom:calc(65px + env(safe-area-inset-bottom));display:flex;gap:8px;margin:16px -16px -23px;padding:8px 16px;background:var(--card);border-top:1px solid var(--line)}
+  .p-reports .actions .btn{flex:1;min-height:48px;font-size:16px}
+  .p-reports .actions .soft{flex:0 0 72px}
+}
+@media (prefers-reduced-motion:reduce){.p-reports summary>.i{transition:none!important}}
+</style>
+<style>
+/* Sheets on a phone; the shared parts are in 0-base.css. */
+@media screen and (max-width:699px){
+  .p-sheets .p-label{font-weight:500;line-height:20px}
+  .p-sheets .progress{height:8px;margin:8px 0;border-radius:4px;background:var(--soft);overflow:hidden}
+  .p-sheets .progress i{display:block;height:100%;border-radius:4px;background:var(--teal)}
+  .p-sheets .p-group{padding:12px 0 4px}
+  .p-sheets .p-h+.p-group,.p-sheets .p-group:first-child{padding-top:4px}
+  .p-sheets .p-group .chip{display:inline-block}
+  .p-sheets .tasks li{padding:8px 0 12px}
+  .p-sheets .tasks li+li{border-top:1px solid var(--line)}
+  .p-sheets .tasks strong{display:block;font-size:16px;line-height:22px;font-weight:600}
+  .p-sheets .tasks small{display:block;margin-top:4px;font-size:14px;line-height:20px;color:var(--ink-2);overflow-wrap:anywhere}
+  .p-sheets .done{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600;color:#075E4B}
+  .p-sheets .map{width:calc(100% + 8px);border-collapse:separate;border-spacing:4px;margin:-4px;table-layout:fixed}
+  .p-sheets .map th{font-size:13px;line-height:18px;font-weight:600;color:var(--ink-2);text-align:center}
+  .p-sheets .map tbody th{text-align:left;font-size:14px;color:var(--ink);white-space:nowrap}
+  .p-sheets .map td{padding:0}
+  .p-sheets .cell{display:block;height:36px;border-radius:10px;text-align:center;font-size:13px;line-height:36px;font-weight:600;background:#DDF4EC;color:#075E4B;white-space:nowrap}
+  .p-sheets .cell.fix{background:#FFF0DC;color:#854600}
+  .p-sheets .cell.missing{background:#FDE7EE;color:#A81644}
+  .p-sheets .show-all{display:block;width:calc(100% + 32px);min-height:48px;margin:0 -16px -12px;font-weight:600;color:var(--link)}
+  .p-sheets :is(.p-rows,.map)+.show-all{border-top:1px solid var(--line)}
+  .p-sheets .map+.show-all{margin-top:12px}
+  .p-sheets .show-all:active{background:var(--soft)}
+  .p-sheets [hidden]{display:none}
+  .p-sheets .p-end b small{font-weight:500}
+  .p-sheets .slim{min-height:44px}
+}
+</style>
+<style>
+/* The phone shell: header, the row with the test and the filters, sheets, search. The plain measures of the
+   header, the tabs and the panel are in the phone part of app.css. */
+@media not screen,(min-width:700px){.dots,.ttl .at,.find .hint{display:none}}
+@media screen and (max-width:699px){
+  html{-webkit-tap-highlight-color:transparent}
+  :is(a,button){touch-action:manipulation}
+  html:has(.top.finding){overflow:hidden}
+
+  /* header: the test is named under the title once its own row has gone; the row keeps its height */
+  .top>.logo,.top>.ttl p,.top>div:has(>.export){display:none}
+  .top{transition:box-shadow .15s}
+  .top.past{box-shadow:0 1px 0 var(--line)}
+  .ttl{display:flex;flex-direction:column;justify-content:center;gap:0;height:52px;margin:0;padding:0}
+  .ttl h1{flex:none;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;outline:0}
+  .ttl .at{height:0;opacity:0;overflow:hidden;font-size:12px;line-height:16px;color:var(--ink-2);white-space:nowrap;text-overflow:ellipsis;transition:height .15s,opacity .15s}
+  .top.past .at:not(:empty){height:16px;opacity:1}
+  .top :is(.find-open,.dots){display:grid;place-items:center;flex:none;width:44px;height:44px;margin:0;border-radius:50%;background:none;box-shadow:none}
+  .top :is(.find-open,.dots):active{background:#E3E5EF}
+  .dots .i{stroke-width:3}
+
+  /* the test, the filters, and what is chosen */
+  .no-filters #view{padding-top:4px}
+  .fbar .f{flex:none;width:auto;height:44px;padding:0 14px;border-radius:22px;font-size:14px;font-weight:600}
+  .fbar .f .i{width:18px;height:18px;margin:0;color:inherit}
+  .fbar .f:active{background:#E6E8F2}
+  .fbar .test{padding:0 12px 0 16px;gap:4px}
+  .fbar .narrow{min-width:44px;padding:0 13px;justify-content:center}
+  .fbar .off{gap:6px;padding-right:12px;background:var(--tint);box-shadow:none;color:var(--link)}
+  .fbar .off:active{background:#D9E4FF}
+  .fbar .off .i{width:16px;height:16px}
+
+  /* sheets */
+  .panel{transform:translateY(var(--y,0));transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+  .panel.dragged{transition:none}
+  .panel.closing{transform:translateY(100%);transition:transform .18s ease-in}
+  .panel>header{position:relative;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .panel>header::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#CDD1DF}
+  .panel>header h2{flex:1;min-width:0;overflow-wrap:anywhere}
+  .panel .x{background:none;margin-right:-10px}
+  .panel .x:active{background:#E6E8F2}
+  .panel .x.back{margin:0 -4px 0 -12px}.panel .x.back .i{transform:scaleX(-1)}
+  .panel .body{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .panel:has(>footer) .body{padding-bottom:20px}
+  .panel>footer .btn{min-height:48px;font-size:16px}
+  .panel>footer .btn.soft{flex:0 0 auto;padding:0 24px}
+  .go :is(a,button){display:flex;align-items:center;gap:16px;width:100%;height:56px;padding:0 8px;border-radius:var(--r-ctl);font-size:16px;font-weight:600;text-align:left}
+  .go :is(a,button):active{background:#E6E8F2}
+
+  /* filters */
+  .set legend{font-size:14px}
+  .tog{min-width:44px;font-size:14px;transition:background .12s}
+  .set.classes div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .set.classes .tog{padding:0;font-size:16px}
+  .tog[aria-pressed=true]:active{background:#1546CC}
+
+  /* the choice of a test: one height, so that the switches stay where they are when the list changes */
+  .panel[data-kind=tests]{height:min(68dvh,620px)}
+  .panel .seg:is(.session,.kind){margin-bottom:8px;padding:0;border-radius:12px}
+  .panel .seg:is(.session,.kind) button{flex:1;min-width:0;padding:0 4px;border-radius:12px;font-size:14px;border:2px solid transparent;background-clip:padding-box}
+  .panel .p-row .day{font-size:14px;color:var(--ink-2)}
+  .panel .p-row .tick{width:20px;height:20px;margin:0;color:var(--blue)}
+  .panel .p-row[aria-pressed=true] strong{color:var(--link)}
+
+  /* search over the whole screen */
+  .top.finding{z-index:20}
+  .top.finding>:not(.find){display:none}
+  .top.finding .find{position:fixed;inset:0;width:auto;height:auto;display:grid;grid-template:44px minmax(0,1fr)/minmax(0,1fr) 44px;gap:0 4px;align-items:start;padding:calc(4px + env(safe-area-inset-top)) 4px 0 16px;background:#fff}
+  .top.finding .find>.i{position:relative;left:auto;grid-area:1/1;align-self:center;margin-left:12px;width:18px;height:18px;z-index:1}
+  .find input{grid-area:1/1;height:44px;padding:0 12px 0 40px;font-size:16px;background:var(--soft);box-shadow:none}
+  .find input:is(:hover,:focus){box-shadow:none}
+  .find .x{grid-area:1/2;background:none}
+  .find .x:active{background:#E6E8F2}
+  .find .hint,.found{grid-area:2/1/3/3}
+  .find .hint{padding:20px 12px 0 0;font-size:14px;color:var(--ink-2)}
+  .find .hint:has(+.found:not([hidden])){display:none}
+  .found{position:static;height:100%;max-height:none;margin:0 -4px 0 -16px;padding:8px 0 45dvh;border-radius:0;box-shadow:none}
+  .found h3{padding:12px 16px 4px;font-size:13px;line-height:18px}
+  .found .opt{min-height:56px;padding:8px 16px;border-radius:0;white-space:normal;transition:background .12s}
+  .found .opt+.opt{box-shadow:inset 0 1px 0 var(--line)}
+  .found .opt[aria-selected=true]{background:none}
+  .found .opt:active{background:var(--soft)}
+  .found strong{font-size:16px;line-height:22px}
+  .found small{font-size:13px;line-height:18px}
+  .found p{padding:12px 16px;font-size:13px;line-height:18px}
+}
+@media screen and (max-width:699px) and (prefers-reduced-motion:no-preference){
+  .panel[open]{animation:sheet .22s cubic-bezier(.2,.8,.2,1)}
+  .panel.closing{animation:none}
+  .enter :is(.tile,.card),.enter .empty{animation:none}
+  .enter{animation:page .16s ease-out}
+  .swap{animation-duration:.16s}
+  @keyframes sheet{from{transform:translateY(100%)}}
+  @keyframes page{from{opacity:0;transform:translateY(8px)}}
+}
+
+/* a long title gives way to the buttons */
+@media screen and (max-width:699px){.ttl{min-width:0;overflow:hidden}.ttl h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<style>
+/* Students on a phone: the lists, the bands, and the student's drawer (.p-student, dressed by phone/students.js). */
+@media screen and (max-width:699px){
+  .p-students .list{padding-block:8px}
+  .p-students .list[hidden],.p-students .extra{display:none}
+  .p-students .open li.extra{display:list-item}
+  .p-students .open h3.extra{display:block}
+  .p-students .p-group{margin:0 -16px}
+  .p-students .p-group:not(:first-child){border-top:1px solid var(--line);margin-top:8px}
+  .p-students .p-end{max-width:46%}
+  .p-students .own{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:2px 12px}      /* class and father's name run under the percent */
+  .p-students .own .p-main{display:contents}
+  .p-students .own .p-main small{grid-area:2/1/3/3}
+  .p-students .own .p-end{grid-area:1/2;max-width:none}
+  .p-students .own>.i{grid-area:1/3/3/4}
+  .p-students .mark{display:inline-block;margin-left:4px;padding:0 8px;border-radius:10px;font-size:12px;line-height:20px;font-weight:600;letter-spacing:0;color:var(--ink-2);box-shadow:inset 0 0 0 1px #DCDFEA;vertical-align:1px}
+  .p-students .all{display:flex;align-items:center;justify-content:center;gap:4px;width:calc(100% + 32px);height:52px;margin:0 -16px -8px;border-top:1px solid var(--line);font-size:14px;font-weight:600;color:var(--link)}
+  .p-students .all:active{background:var(--soft)}
+  .p-students .all .i{width:16px;height:16px}
+  .p-students .nobody{padding:32px 0;text-align:center;font-size:14px;line-height:20px;color:var(--ink-2)}
+  .p-students .list .p-fine{padding-bottom:8px}
+  .p-students .list .btn{width:100%;margin:8px 0}
+
+  .p-students .bar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden}
+  .p-students .bar i{min-width:3px}
+  .p-students .key{display:grid;grid-template:repeat(3,28px)/1fr 1fr;grid-auto-flow:column;gap:0 24px;margin-top:12px;font-size:13px}
+  .p-students .key li{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .p-students .key i{width:10px;height:10px;border-radius:3px}
+  .p-students .key span{flex:1;color:var(--ink-2)}
+  .p-students .key b{font-weight:700}
+  .p-students .line{display:flex;align-items:center;gap:16px;margin:12px -16px 0;padding:12px 16px 0;border-top:1px solid var(--line)}
+  .p-students .line strong{font-size:14px;line-height:20px}
+  .p-students .line>b{font-size:20px;line-height:24px;font-weight:700}
+
+  .p-student .who{margin:-8px 0 12px;font-size:14px;line-height:20px}
+  .p-student .dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--rose)}
+  .p-student .vs .dot{margin-right:6px}
+  .p-student .vs>div:first-child b{font-size:20px}
+  .p-student .reason{font-size:14px;line-height:20px}
+  .p-student .marks .ln{align-items:center;gap:8px}
+  .p-student .marks .ln strong{font-size:16px;line-height:22px;font-weight:600}
+  .p-student .marks .ln b{font-size:16px;line-height:22px;min-width:52px}
+  .p-student .marks li{padding:10px 0}
+  .p-student .marks .sub{display:block;font-size:13px;line-height:18px}
+  .p-student .marks .sub .warn{background:none;color:#854600;font-weight:600}
+  .p-student .marks .sub .good{background:none;color:#075E4B;font-weight:600}
+  .p-student .marks small{font-size:13px;line-height:18px}
+  .p-student .once{font-size:13px;line-height:18px;color:var(--ink-2)}
+  .p-student .marks+.once{padding-top:12px;border-top:1px solid var(--line)}
+  .p-student .once:is(.warn,.good){margin-bottom:12px;background:none;font-size:14px;line-height:20px;font-weight:600}
+  .p-student .once.warn{color:#854600}
+  .p-student .once.good{color:#075E4B}
+}
+</style>
+<style>
+/* Teachers on a phone: the two lists, and the drawers of views/teachers.js at this width. */
+@media screen and (max-width:699px){
+  .p-teachers .list{padding-block:8px}
+  .p-teachers .list[hidden]{display:none}
+  .p-teachers .list .name{padding:8px 0 4px;font-size:17px;line-height:24px}
+  .p-teachers .p-group{margin:0 -16px;padding-top:4px}
+  .p-teachers .p-row{display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:2px 12px}      /* the engine's word beside the name; what the teacher takes has the second line */
+  .p-teachers .p-main{display:contents}
+  .p-teachers .p-main small{grid-area:2/1/3/3}
+  .p-teachers .p-end{grid-area:1/2;align-self:center}
+  .p-teachers .p-row>.i{grid-area:1/3/3/4}
+  .p-teachers .top{margin:0 0 12px}
+  .p-teachers .end{margin:16px 0 0}
+
+  .p-nameless li{display:grid;gap:2px;padding:7px 0;border-bottom:1px solid var(--line)}
+  .p-nameless strong{font-size:16px;line-height:22px;font-weight:600}
+  .p-nameless small{font-size:13px;line-height:18px;color:var(--ink-2)}
+
+  /* one class: its name and the engine's word, then the average across the whole width */
+  .v-teachers.in-drawer .rows :is(summary,.plain){grid-template-columns:minmax(0,1fr) auto 16px;gap:2px 12px;padding-block:10px}
+  .v-teachers.in-drawer .rows .nm{display:contents}
+  .v-teachers.in-drawer .rows .nm strong{grid-area:1/1;font-size:16px;line-height:22px;font-weight:600}
+  .v-teachers.in-drawer .rows .nm small{grid-area:2/1/3/3;font-size:13px;line-height:18px}
+  .v-teachers.in-drawer .rows .chip{grid-area:1/2}
+  .v-teachers.in-drawer .rows summary>.i{grid-area:1/3/3/4}
+}
 </style>
 </head>
 <body>
@@ -4649,6 +5129,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 /* The shell of the app: sidebar, filters, export, drawer and the address in the browser.
 
      App.register(name, {title, render(result, ctx), bind(root, ctx), exportData(result, ctx)});
+     App.registerPhone(name, {render(result, ctx), bind(root, ctx)});      the same page laid out for a phone
      App.start();
 
    A view with filters: false does not depend on the filters: they are hidden, and it is always drawn.
@@ -4665,13 +5146,17 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 
    The search in the header finds a student, a teacher or a class section by name and opens the same
    drawer as a click on that name in its own view.
+
+   On a phone (up to 699px) the filters, the choice of test, "More", the actions and the drawer are sheets
+   that come from the bottom, and each one is a step of the Back button: see "the Back button" below.
+   A drawer opened from inside a drawer lies on top of it, and Back returns to the first one.
 */
 (function () {
   'use strict';
 
   const VIEWS = [['overview', 'Overview'], ['classes', 'Classes'], ['students', 'Students'], ['teachers', 'Teachers'],
     ['admissions', 'Admissions'], ['sheets', 'Sheets'], ['reports', 'Reports'], ['methods', 'Methods']];
-  const ON_TAB_BAR = ['overview', 'classes', 'students'];
+  const ON_TAB_BAR = ['overview', 'classes', 'students', 'teachers'], UNDER_MORE = ['reports', 'admissions', 'sheets', 'methods'];
   const FILTERS = [
     { key: 'session', label: 'Session', one: true },
     { key: 'kind', label: 'Type', one: true },
@@ -4706,6 +5191,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     tick: '<path d="m4.500 10.500 3.500 3.500 7.500-8"/>',
     close: '<path d="m5.500 5.500 9 9M14.500 5.500l-9 9"/>',
     filter: '<path d="M3 6h7M14 6h3M3 14h3M10 14h7"/><circle cx="12" cy="6" r="2"/><circle cx="8" cy="14" r="2"/>',
+    dots: '<path d="M4.500 10h.01M10 10h.01M15.500 10h.01"/>',
     search: '<circle cx="9" cy="9" r="5.500"/><path d="m13.200 13.200 3.800 3.800"/>',
   };
   // the mockup's name for the first icon
@@ -4855,14 +5341,141 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     return [VIEWS.some(v => v[0] === name) ? name : 'overview', settle(asked)];
   }
 
-  /* Changes made in one open menu or sheet are one step for the back button. */
+  /* Changes made in one open menu or drawer on a computer are one step for the back button. */
   let sameStep = false;
+
+  /* ---- the Back button ----
+     Every entry in the browser's history holds { id, sheet }: the visit of the page it belongs to, and how many
+     sheets (or the search) lie on top of that page, 0 for the page alone. `depth` is what is open now.
+
+       open a sheet             depth + 1, push { id, sheet: depth } with the same address
+       Back                     the entry reached has a smaller `sheet`: close down to it, the page stays
+       close in another way     depth 0; the entries of the sheets are `spare` until the end of the task, then
+                                history.go(-spare). Whatever happens in the same task uses a spare entry up:
+                                  another page or test    the spare entry becomes that page
+                                  another sheet           it becomes that sheet's
+       filters change in it     the sheet's entry takes the new address. Closing makes it a page of its own (one
+                                step for all the changes); Back drops it, and with it the changes
+       Forward to a closed one  its `sheet` is larger than depth: go straight back, nothing opens again
+
+     history.go() answers later, with popstate. Until then `travelling` is set and further steps wait in `queue`.
+     The scroll position of each visit is in `places`; on a phone the browser does not restore it itself. */
+  let depth = 0, spare = 0, base = '', travelling = false, visit = '', here = '';
+  const queue = [], places = new Map();
+  const newVisit = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+  function step(task) {
+    if (travelling || queue.length) queue.push(task); else task();
+  }
+  function travel(by) {
+    travelling = true;
+    history.go(by);
+  }
+  function put(how, state, to) {
+    here = to;
+    step(() => {
+      try { history[how](state, '', to || undefined); } catch (e) { if (to !== location.hash) location.hash = to; }
+    });
+  }
+  function putPage(how, to) {
+    visit = newVisit();
+    put(how, { id: visit, sheet: 0 }, to);
+  }
+
+  /* A sheet or the search has opened. */
+  function enter() {
+    if (!depth) {
+      base = address(view, filters);
+      places.set(visit, scrollY);
+    }
+    depth++;
+    if (spare) spare--;
+    else put('pushState', { id: visit, sheet: depth }, here);
+  }
+
+  /* All of them were closed, but not by Back. */
+  function leave() {
+    if (!depth) return;
+    const n = depth, to = address(view, filters);
+    depth = 0;
+    if (to === base) {
+      spare = n;
+      setTimeout(() => {
+        if (!spare) return;
+        const by = -spare;
+        spare = 0;
+        step(() => travel(by));
+      });
+    } else {
+      if (n > 1) step(() => travel(1 - n));
+      putPage('replaceState', to);
+    }
+  }
+
+  /* The browser went to another entry, for us or for the reader. */
+  function arrive() {
+    if (travelling) {
+      travelling = false;
+      while (queue.length && !travelling) queue.shift()();
+      if (travelling) return;
+    }
+    const state = history.state || {}, level = state.sheet || 0;
+    spare = 0;
+    if (level > depth) return travel(depth - level);
+    here = location.hash;
+    if (level < depth) {
+      depth = level;
+      if (!level) {
+        hideFind();
+        hidePanel();
+      } else while (under.length >= level) uncover();
+    }
+    const [name, f] = readAddress(), id = state.id || newVisit(), moved = id !== visit;
+    if (!state.id) try { history.replaceState({ id, sheet: 0 }, ''); } catch (e) { /* the address still works */ }
+    if (moved) places.set(visit, scrollY);
+    visit = id;
+    const changed = name !== view || JSON.stringify(f) !== JSON.stringify(filters);
+    if (changed) {
+      closeMenu(false);
+      if (!depth) hidePanel();
+      show(name, f);
+    }
+    if ((moved || changed) && history.scrollRestoration === 'manual') scrollBack(places.get(id) || state.y || 0);
+  }
+
+  /* Some parts of a page are drawn a moment later, so a long way down is tried twice. */
+  function scrollBack(y) {
+    const to = () => scrollTo({ top: y, behavior: 'instant' });
+    to();
+    if (Math.abs(scrollY - y) > 1) later(to);
+  }
+
+  /* When the page is loaded again on the entry of a sheet, the sheet is gone. */
+  function firstEntry() {
+    const state = history.state || {}, level = state.sheet || 0;
+    visit = state.id || newVisit();
+    here = location.hash;
+    if (phone.matches && state.y) scrollBack(state.y);
+    if (level && !state.changed) return travel(-level);
+    if (level) visit = newVisit();
+    try { history.replaceState({ id: visit, sheet: 0 }, ''); } catch (e) { /* the address still works */ }
+  }
+
   function move(name, f) {
     const to = address(name, f);
-    if (to !== location.hash) {
-      const step = sameStep && name === view ? 'replaceState' : 'pushState';
-      try { history[step](null, '', to); } catch (e) { location.hash = to; }
-      if (menu || panel.dataset.kind === 'filters') sameStep = true;
+    if (to !== here) {
+      if (depth) put('replaceState', { id: visit, sheet: depth, changed: to !== base }, to);
+      else if (spare) {
+        const n = spare;
+        spare = 0;
+        if (n > 1) step(() => travel(1 - n));
+        putPage('replaceState', to);
+      } else if (sameStep && name === view) put('replaceState', { id: visit, sheet: 0 }, to);
+      else {
+        places.set(visit, scrollY);
+        putPage('pushState', to);
+      }
+      if (!phone.matches && (menu || panel.dataset.kind === 'filters')) sameStep = true;
     }
     show(name, f);
   }
@@ -4953,10 +5566,17 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
   }
 
   /* A view that cannot show several tests together sends the reader to the newest one. */
+  /* A phone has its own layout of a page when one is registered: the same results, arranged for a small screen.
+     Paper always gets the full one. */
+  const phone = matchMedia('(max-width:699px)'), phoneViews = {};
+  let onPaper = false;
+  const layoutOf = entry => phone.matches && !onPaper && phoneViews[view] || entry;
+
   function content(entry) {
-    if (!isPeriod()) return entry.render(result, ctx);
+    const layout = layoutOf(entry);
+    if (!isPeriod()) return layout.render(result, ctx);
     try {
-      return entry.render(result, ctx);
+      return layout.render(result, ctx);
     } catch (error) {
       console.warn(`"${view}" cannot show all tests together`, error);
       const newest = choices('test', filters)[1];
@@ -4983,12 +5603,14 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     const empty = nothingFound();
     root.innerHTML = !entry ? '<section class="empty"><h2>This page is not ready yet</h2></section>'
       : empty ? emptyState() : content(entry);
+    $('.ttl .at').textContent = unfiltered() ? '' : labelOf('test', filters.test);
     root.classList.remove('swap', 'enter');
     void root.offsetWidth;                                // so that the short motion runs again
     root.classList.add(motion);
     if (entry && !empty && !$('[data-do=newest]', root)) {
       if (window.Charts && window.Charts.bind) window.Charts.bind(root);
-      if (entry.bind) entry.bind(root, ctx);
+      const layout = layoutOf(entry);
+      if (layout.bind) layout.bind(root, ctx);
     }
     if (hadFocus) $('h1').focus({ preventScroll: true });
     $('#said').textContent = unfiltered() ? title : `${title}, ${scope()}. ${empty ? 'No results.' : fmt.num(result.totals.students) + (result.totals.students === 1 ? ' student.' : ' students.')}`;
@@ -5032,12 +5654,22 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     $('.clear').hidden = !chosen.length;
     $('.filters').classList.toggle('many', chosen.length > 1);
     fitClasses();                                            // last: the other filters give way in `many`
-    $('.fbar').innerHTML = `<button class="f${chosen.length ? ' on' : ''}" data-do="filters" aria-haspopup="dialog">${icon('filter')}Filters${
-      chosen.length ? `<span class="count">${chosen.length}</span>` : ''}</button>`
-      + [labelOf('test', filters.test), ...chosen.map(f => filters[f.key].length > 2 ? `${filters[f.key].length} ${f.all.slice(4)}` : names(f.key))]
-        .filter(Boolean).map(text => `<button class="f" data-do="filters" aria-haspopup="dialog">${esc(text)}</button>`).join('');
+    drawContext();
     if (menu && menu.dataset.menu !== 'export') markMenu();
-    if (panel.dataset.kind === 'filters' && panel.open) fillSheet();
+    if (panel.dataset.kind === 'filters' && panel.open && !panel.classList.contains('closing')) fillSheet();
+  }
+
+  /* The row under the header of a phone: the test, the filters, and a chip for each choice that takes it off. */
+  function drawContext() {
+    const bar = $('.fbar'), at = bar.scrollLeft, chosen = narrowed().flatMap(({ key }) => filters[key].map(value => [key, value]));
+    bar.innerHTML = `<button class="f test" data-do="tests" aria-haspopup="dialog"><span>${esc([labelOf('test', filters.test) || 'No tests', filters.session].filter(Boolean).join(' · '))}</span>${icon('down')}</button>
+      <button class="f narrow" data-do="filters" aria-haspopup="dialog" aria-label="Filters${chosen.length ? `, ${chosen.length} chosen` : ''}">${icon('filter')}${
+        chosen.length ? `<span class="count">${chosen.length}</span>` : ''}</button>`
+      + chosen.map(([key, value]) => {
+        const text = (key === 'sections' ? 'Section ' : '') + labelOf(key, value);
+        return `<button class="f off" data-do="unpick" data-key="${key}" data-value="${esc(value)}" aria-label="Remove ${esc(text)}"><span>${esc(text)}</span>${icon('close')}</button>`;
+      }).join('');
+    bar.scrollLeft = at;
   }
 
   // ---------------------------------------------------------------- menus on a computer
@@ -5102,36 +5734,93 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
   // ---------------------------------------------------------------- drawer and phone sheets
 
   let panel, panelFrom = null, closing = 0;
+  let under = [];                                          // drawers that lie under the open one, on a phone
 
   function openPanel(kind, { title, html, foot }) {
     closeMenu(false);
     clearTimeout(closing);
-    panel.classList.remove('closing');
+    const open = panel.open && !panel.classList.contains('closing');
+    // the same title is the same drawer, drawn again
+    const over = open && phone.matches && depth && kind === 'drawer' && panel.dataset.kind === 'drawer' && $('h2', panel).textContent !== title;
+    if (over) under.push({ parts: [...panel.childNodes], top: $('.body', panel).scrollTop, focus: document.activeElement });
+    else if (!open) under = [];
+    panel.classList.remove('closing', 'dragged');
+    panel.style.removeProperty('--y');
     panel.dataset.kind = kind;
-    panel.innerHTML = `<header><h2 id="panel-title" tabindex="-1">${esc(title)}</h2><button class="x" data-do="close" aria-label="Close">${icon('close')}</button></header>
+    panel.replaceChildren();                                // keeps the parts of the drawer under it whole
+    panel.innerHTML = `<header>${under.length ? `<button class="x back" data-do="back" aria-label="Back">${icon('right')}</button>` : ''}<h2 id="panel-title" tabindex="-1">${esc(title)}</h2><button class="x" data-do="close" aria-label="Close">${icon('close')}</button></header>
       <div class="body">${html}</div>${foot ? `<footer>${foot}</footer>` : ''}`;
     if (!panel.open) {
       panelFrom = document.activeElement;
       panel.showModal();
     }
+    if (phone.matches && (over || !depth)) enter();
     $('h2', panel).focus();
     return $('.body', panel);
   }
 
+  /* Back to the drawer under this one. */
+  function uncover() {
+    const { parts, top, focus } = under.pop();
+    panel.replaceChildren(...parts);
+    $('.body', panel).scrollTop = top;
+    (panel.contains(focus) ? focus : $('h2', panel)).focus({ preventScroll: true });
+  }
+
   function closePanel() {
     if (!panel.open || panel.classList.contains('closing')) return;
+    leave();
+    hidePanel();
+  }
+
+  function hidePanel() {
+    if (!panel.open || panel.classList.contains('closing')) return;
+    panel.classList.remove('dragged');
     panel.classList.add('closing');
+    under = [];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     closing = setTimeout(() => {
       const from = panelFrom, wasFilters = panel.dataset.kind === 'filters';
       panel.classList.remove('closing');
+      panel.style.removeProperty('--y');
       panel.dataset.kind = '';
       sameStep = false;
       panel.close();
       panel.innerHTML = '';
       if (from && from.isConnected) from.focus({ preventScroll: true });
-      else (wasFilters ? $('.fbar .f') : $('h1')).focus({ preventScroll: true });
-    }, still ? 0 : 150);
+      else ((phone.matches && !unfiltered() && $(wasFilters ? '.fbar .narrow' : '.fbar .f')) || $('h1')).focus({ preventScroll: true });
+    }, still ? 0 : phone.matches ? 180 : 150);
+  }
+
+  /* On a phone the header of a sheet can be pulled down to close it: far enough, or with a flick. */
+  function followFinger() {
+    let from = null, at = 0, trail = [];                    // where the finger was in the last tenth of a second
+    panel.addEventListener('pointerdown', e => {
+      const header = e.target.closest('.panel>header');
+      if (!header || !phone.matches || !e.isPrimary || e.button || e.target.closest('button') || panel.classList.contains('closing')) return;
+      from = e.clientY;
+      at = 0;
+      trail = [[e.timeStamp, 0]];
+      try { header.setPointerCapture(e.pointerId); } catch (error) { /* it is followed while it is over the sheet */ }
+    });
+    panel.addEventListener('pointermove', e => {
+      if (from === null) return;
+      at = Math.max(0, e.clientY - from);
+      trail = [...trail.filter(([time]) => e.timeStamp - time < 100), [e.timeStamp, at]];
+      panel.classList.add('dragged');
+      panel.style.setProperty('--y', at + 'px');
+    });
+    const end = e => {
+      if (from === null) return;
+      from = null;
+      const [time, y] = trail.find(([t]) => e.timeStamp - t < 100) || [e.timeStamp, at];
+      const flick = (at - y) / Math.max(16, e.timeStamp - time) > .4;   // pixels in a millisecond
+      panel.classList.remove('dragged');
+      if (e.type === 'pointerup' && (at > 90 || at > 16 && flick)) closePanel();
+      else panel.style.removeProperty('--y');
+    };
+    panel.addEventListener('pointerup', end);
+    panel.addEventListener('pointercancel', end);
   }
 
   /* Opens the details drawer and returns its body, for a view that has to bind something in it. */
@@ -5142,19 +5831,18 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
   }
 
   function sheetGroups() {
-    return FILTERS.map(({ key, label, one, all }) => {
-      const list = choices(key, filters), on = o => one ? o.value === filters[key] : filters[key].includes(o.value);
-      const button = (value, text, pressed) =>
-        `<button class="tog" data-key="${key}" data-value="${esc(value)}" aria-pressed="${pressed}">${esc(text)}</button>`;
-      return !list.length ? '' : `<fieldset class="set"><legend>${label}</legend><div>${one ? '' : button('', all, !filters[key].length)}${
-        list.map(o => button(o.value, o.label, on(o))).join('')}</div></fieldset>`;
+    return MANY.map(({ key, label }) => {
+      const list = choices(key, filters);
+      return !list.length ? '' : `<fieldset class="set ${key}"><legend>${label}</legend><div>${list.map(o =>
+        `<button class="tog" data-key="${key}" data-value="${esc(o.value)}" aria-pressed="${filters[key].includes(o.value)}"${
+          key === 'classes' ? ` aria-label="${esc(o.label)}"` : ''}>${esc(key === 'classes' ? o.label.replace(/^Class /, '') : o.label)}</button>`).join('')}</div></fieldset>`;
     }).join('');
   }
 
   function sheetFoot() {
     const n = result.totals.students;
-    return (narrowed().length ? '<button class="btn soft" data-do="clear">Clear filters</button>' : '')
-      + `<button class="btn" data-do="close">${n ? `Show ${fmt.num(n)} students` : 'No results'}</button>`;
+    return (narrowed().length ? '<button class="btn soft" data-do="clear">Clear</button>' : '')
+      + `<button class="btn" data-do="close">${n ? `Show ${fmt.num(n)} ${n === 1 ? 'student' : 'students'}` : 'No results'}</button>`;
   }
 
   function fillSheet() {
@@ -5167,9 +5855,51 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 
   const openFilters = () => openPanel('filters', { title: 'Filters', html: sheetGroups(), foot: sheetFoot() });
 
+  /* The choice of a test: session and type only change the list, a tap on a test applies all three. */
+  const TYPES = ['test', 'weekly', 'exam', 'preboard'];
+  let picked = null;
+
+  function testList() {
+    const { session, kind } = picked, kinds = kindsOf(session).sort((a, b) => TYPES.indexOf(a.value) - TYPES.indexOf(b.value));
+    const tests = testsOf(session).filter(t => kindOf(t) === kind).reverse(), mine = session === filters.session && kind === filters.kind;
+    const seg = (name, label, list, chosen) => list.length < 2 ? '' : `<div class="seg ${name}" role="group" aria-label="${label}">${list.map(o =>
+      `<button data-do="${name}" data-value="${esc(o.value)}" aria-pressed="${o.value === chosen}">${esc(o.label)}</button>`).join('')}</div>`;
+    const row = (value, label, day) => {
+      const now = mine && value === filters.test;
+      return `<li><button class="p-row" data-do="test" data-value="${esc(value)}" aria-pressed="${now}"><span class="p-main"><strong>${esc(label)}</strong></span>${
+        day ? `<span class="day">${esc(new Date(day + 'T00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }))}</span>` : ''}<svg class="i tick" aria-hidden="true">${now ? '<use href="#tick"/>' : ''}</svg></button></li>`;
+    };
+    const name = plural((kinds.find(k => k.value === kind) || { label: 'test' }).label.toLowerCase());
+    const together = typeof engine.period === 'function' && (tests.length > 1 || mine && filters.test === ALL);
+    return seg('session', 'Session', choices('session', filters), session) + seg('kind', 'Type', kinds.map(k => ({ value: k.value, label: plural(k.label) })), kind)
+      + `<ul class="p-rows">${together ? row(ALL, `All ${name} together`) : ''}${tests.map(t => row(t.value, t.label, t.day)).join('')}</ul>${
+        tests.length ? '' : '<p class="none">No tests yet</p>'}`;
+  }
+
+  function openTests() {
+    picked = { session: filters.session, kind: filters.kind };
+    const body = openPanel('tests', { title: 'Choose a test', html: testList() }), now = $('.p-row[aria-pressed=true]', body);
+    if (now) body.scrollTop = Math.max(0, now.getBoundingClientRect().bottom - body.getBoundingClientRect().top - body.clientHeight * .7);
+  }
+
+  function listTests(patch) {
+    Object.assign(picked, patch);
+    const kinds = kindsOf(picked.session);
+    if (!kinds.some(k => k.value === picked.kind)) picked.kind = (kinds[0] || { value: 'test' }).value;
+    const body = $('.body', panel), [name, value] = Object.entries(patch)[0];
+    body.innerHTML = testList();
+    body.scrollTop = 0;
+    const button = $(`[data-do=${name}][data-value="${CSS.escape(value)}"]`, body);
+    if (button) button.focus({ preventScroll: true });
+  }
+
   const openMore = () => openPanel('more', { title: 'More', html: `<nav class="go" aria-label="More">${
-    VIEWS.filter(v => !ON_TAB_BAR.includes(v[0])).map(([name, title]) =>
+    UNDER_MORE.map(name => [name, VIEWS.find(v => v[0] === name)[1]]).map(([name, title]) =>
       `<a href="${esc(address(name, filters))}" data-view="${name}"${name === view ? ' aria-current="page"' : ''}>${icon(name)}${title}${icon('right')}</a>`).join('')}</nav>` });
+
+  const openActions = () => openPanel('actions', { title: 'This page', html: `<div class="go">${
+    views[view] && views[view].exportData && !nothingFound() ? `<button data-do="csv">${icon('sheets')}Download CSV of this view</button>` : ''
+  }<button data-do="print">${icon('print')}Print or save as PDF</button></div>` });
 
   // ---------------------------------------------------------------- search by name
 
@@ -5242,40 +5972,62 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 
   function openFind() {
     closeMenu(false);
-    $('.top').classList.add('finding');                     // on a phone the field takes the header's place
+    const open = $('.top').classList.contains('finding');
+    $('.find .hint').textContent = `Students, teachers and class sections of ${filters.session}`;
+    $('.top').classList.add('finding');                     // on a phone the search fills the screen
+    if (phone.matches && !open) enter();
     $('.find input').focus();
   }
 
   function closeFind(focusBack) {
+    if (phone.matches && $('.top').classList.contains('finding')) leave();
+    hideFind(focusBack);
+  }
+
+  function hideFind(focusBack) {
     const open = $('.top').classList.contains('finding');
     $('.top').classList.remove('finding');
     $('.find input').value = '';
     if (!$('.found').hidden) drawFound();
     if (focusBack && open) ($('.find-open').offsetParent ? $('.find-open') : $('.find input')).focus({ preventScroll: true });
+    else if (open && phone.matches) $('.find input').blur();   // and the keyboard goes
   }
 
   /* Opens what was chosen by a click on its row, so that the drawer is the view's own. Filters that hide
      the row are cleared. A name without marks in the chosen test has no row: a short note says so. */
   function openFound(x) {
+    const moved = view !== x.kind;
     closeFind(true);
     go(x.kind);
     const row = { students: studentRow, teachers: teacherRow, classes: sectionRow }[x.kind];
     let at = row(x);
     if (!at && x.kind !== 'students' && narrowed().length) {
+      if (phone.matches && moved) sameStep = true;          // the new page and its filters are one step
       clearFilters();
+      if (phone.matches) sameStep = false;
       at = row(x);
     }
     if (at) return at.click();
     openDrawer({ title: x.name, html: `${x.small ? `<p class="who">${esc(x.small)}</p>` : ''}<p class="none">No results in ${esc(isPeriod() ? `${plural(kindLabel()).toLowerCase()} of ${filters.session}` : result.testName || 'this session')}</p>` });
   }
 
-  const sectionRow = x => $(`#view [data-section="${CSS.escape(`${x.classNo}|${x.section}`)}"]`);
-  const teacherRow = x => $$('#view [data-kind]').find(b => { const name = $('strong', b); return name && name.textContent === x.name; });
+  /* Where the rows are: on the page or, when a phone has a layout of its own, in the full page, drawn unseen. */
+  function rowsIn(kind) {
+    if (layoutOf(views[kind]) === views[kind] || nothingFound()) return $('#view');
+    const box = document.createElement('div');
+    box.innerHTML = views[kind].render(result, ctx);
+    if (views[kind].bind) views[kind].bind(box, ctx);
+    return box;
+  }
+
+  const sectionRow = x => $(`[data-section="${CSS.escape(`${x.classNo}|${x.section}`)}"]`, rowsIn('classes'));
+  const teacherRow = x => $$('[data-kind]', rowsIn('teachers')).find(b => { const name = $('strong', b); return name && name.textContent === x.name; });
 
   /* A student on one of the lists has a row there. For the others the Students view gets a list of one. */
   function studentRow(x) {
+    const rows = rowsIn('students');
     for (const [key, list] of Object.entries(result.students)) {
-      const n = Array.isArray(list) ? list.findIndex(s => s.id === x.id) : -1, own = n >= 0 && $(`#view [data-panel="${key}"] [data-student="${n}"]`);
+      const n = Array.isArray(list) ? list.findIndex(s => s.id === x.id) : -1, own = n >= 0 && $(`[data-panel="${key}"] [data-student="${n}"]`, rows);
       if (own) return own;
     }
     const page = engine.student({ session: filters.session, id: x.id, ...(isPeriod() ? { kind: filters.kind } : { test: filters.test }) });
@@ -5350,13 +6102,15 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       ${notice ? `<p class="about">${esc(notice)}</p>` : ''}</aside>
     <main>
       <div class="top"><div class="logo m">${icon('crest')}</div>
-        <div class="ttl"><h1 tabindex="-1"></h1><p></p></div>
+        <div class="ttl"><h1 tabindex="-1"></h1><p></p><small class="at" aria-hidden="true"></small></div>
         <button class="clear" data-do="clear" hidden>Clear filters</button>
         <button class="find-open" data-do="find" aria-label="Search">${icon('search')}</button>
         <div class="find" role="search">${icon('search')}<input type="text" role="combobox" aria-label="Search students, teachers and class sections" aria-autocomplete="list" aria-expanded="false" aria-controls="found" aria-keyshortcuts="/" placeholder="Search by name" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><kbd aria-hidden="true">/</kbd>
           <button class="x" data-do="unfind" aria-label="Close search">${icon('close')}</button>
+          <p class="hint"></p>
           <div class="found" hidden><div id="found" role="listbox" aria-label="Matches"></div><p></p></div></div>
-        <div style="position:relative;flex:none"><button class="export" data-do="export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon('export')}<span>Export</span></button></div></div>
+        <div style="position:relative;flex:none"><button class="export" data-do="export" aria-label="Export" aria-haspopup="menu" aria-expanded="false">${icon('export')}<span>Export</span></button></div>
+        <button class="dots" data-do="actions" aria-label="More actions" aria-haspopup="dialog">${icon('dots')}</button></div>
       <div class="filters" role="group" aria-label="Filters">${FILTERS.map(f =>
     `<div class="fw"><button class="f" data-key="${f.key}" data-do="menu" aria-haspopup="true" aria-expanded="false"><span class="k">${f.label}</span><span class="v"></span><span class="count" hidden></span>${icon('down')}</button></div>`).join('')}</div>
       <div class="fbar" role="group" aria-label="Filters"></div>
@@ -5369,6 +6123,16 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       <button data-do="more" aria-haspopup="dialog"><span>${icon('more')}</span>More</button></nav>
     <dialog class="panel" aria-labelledby="panel-title"></dialog>`;
     panel = $('.panel');
+    // once the test has scrolled away, the header of a phone names it
+    new IntersectionObserver(rows => $('.top').classList.toggle('past', !last(rows).isIntersecting), { rootMargin: '-56px 0px 0px' }).observe($('.fbar'));
+  }
+
+  /* From the menu of a computer at once; from the sheet of a phone when it has gone. */
+  function afterSheet(task) {
+    closeMenu(true);
+    if (!panel.open) return task();
+    closePanel();
+    setTimeout(task, 220);
   }
 
   const DO = {
@@ -5381,8 +6145,18 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     find: openFind,
     unfind() { closeFind(true); },
     close: closePanel,
-    csv() { closeMenu(true); exportView(); },
-    print() { closeMenu(true); printPage(); },
+    tests: openTests,
+    session: button => listTests({ session: button.dataset.value }),
+    kind: button => listTests({ kind: button.dataset.value }),
+    test(button) { closePanel(); setFilters({ ...picked, test: button.dataset.value }); },
+    unpick({ dataset }) {
+      toggle(dataset.key, valueOf(dataset.key, dataset.value));
+      $('.fbar .narrow').focus({ preventScroll: true });
+    },
+    actions: openActions,
+    back() { history.back(); },
+    csv: () => afterSheet(exportView),
+    print: () => afterSheet(printPage),
   };
 
   function listen() {
@@ -5391,7 +6165,11 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       if (link) {
         const to = link.getAttribute('href'), name = link.dataset.view || (/^#\/([a-z]+)$/.exec(to) || [])[1];
         if (to === '#') e.preventDefault();
-        else if (name && plain) { e.preventDefault(); go(name); }
+        else if (name && plain) {
+          e.preventDefault();
+          if (name === view && link.closest('.tabs')) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          else go(name);
+        }
         return;
       }
       const button = e.target.closest('[data-do]');
@@ -5408,7 +6186,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         if (!value) setFilters({ [key]: [] });
         else if (FILTERS.find(f => f.key === key).one) setFilters({ [key]: valueOf(key, value) });
         else toggle(key, valueOf(key, value));
-      } else if (e.target === panel) closePanel();          // a click beside the drawer
+      } else if (e.target === panel && !(phone.matches && e.clientY >= panel.getBoundingClientRect().top)) closePanel();   // a click beside the drawer
     });
     document.addEventListener('change', e => {
       if (!menu || !menu.contains(e.target)) return;
@@ -5445,17 +6223,37 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
       items[(to + items.length) % items.length].focus();
     });
     panel.addEventListener('cancel', e => { e.preventDefault(); closePanel(); });
-    const sync = () => {
-      const [name, f] = readAddress();
-      if (name === view && JSON.stringify(f) === JSON.stringify(filters)) return;
-      closeMenu(false);
-      closePanel();
-      show(name, f);
-    };
+    followFinger();
+    document.addEventListener('touchstart', () => {}, { passive: true });   // Safari shows :active only then
     addEventListener('scroll', e => { if (menu && !menu.contains(e.target)) placeMenu(); }, { capture: true, passive: true });
     addEventListener('resize', placeMenu);
-    addEventListener('popstate', sync);
-    addEventListener('hashchange', sync);
+    const again = () => { if (result) draw('swap'); };
+    const keepPlace = () => { history.scrollRestoration = phone.matches ? 'manual' : 'auto'; };
+    keepPlace();
+    phone.addEventListener('change', () => {
+      if (!onPaper) {                                       // paper has a width too, but nobody turned the phone
+        keepPlace();
+        closeMenu(false);
+        if (depth && !panel.open) leave();                  // the search
+        hideFind();
+        if (panel.open && panel.dataset.kind !== 'drawer') closePanel();
+        else if (panel.open && phone.matches && !depth && !panel.classList.contains('closing')) enter();
+      }
+      again();
+    });
+    let before = 0;
+    addEventListener('beforeprint', () => { before = scrollY; onPaper = true; if (phoneViews[view]) again(); });
+    addEventListener('afterprint', () => {
+      if (!onPaper) return;
+      onPaper = false;
+      if (phoneViews[view]) again();
+      if (phone.matches) scrollBack(before);
+    });
+    addEventListener('popstate', arrive);
+    addEventListener('hashchange', () => { if (!travelling) arrive(); });
+    addEventListener('pagehide', () => {
+      if (phone.matches) try { history.replaceState({ ...history.state, y: scrollY }, ''); } catch (e) { /* only the place is lost */ }
+    });
   }
 
   function start() {
@@ -5467,9 +6265,11 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
     frame(app);
     listen();
     show(...readAddress());
+    firstEntry();
   }
 
-  window.App = { register(name, entry) { views[name] = entry; }, start };
+  /* shared: what a page lends to its phone layout, by the name of the page */
+  window.App = { register(name, entry) { views[name] = entry; }, registerPhone(name, layout) { phoneViews[name] = layout; }, shared: {}, start };
 })();
 </script>
 <script>
@@ -5568,6 +6368,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         rows: admissionsOf(r, ctx).places.map(p => [p.place, p.before, p.passedOut, p.left, p.joined, p.now, p.change === null ? '' : p.change]) };
     },
   });
+  App.shared.admissions = { admissionsOf, narrow, showsLeft, signed, note, has, tables };
 })();
 </script>
 <script>
@@ -5878,6 +6679,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         rows: r.sections.flatMap(s => s.subjects.map(x => [s.title, x.name, x.teacher, ...(x.show === false ? ['', '', ''] : [round(x.average), x.previousShow === false ? '' : round(x.previous), csvChange(x)]), x.passed === null ? '' : x.passed, x.appeared])) };
     },
   });
+  App.shared.classes = { FEW, change, shownChange, basisOf, lineWord, partial, judged, scope, capital, day, byDay, gaps, seen, classLines, inClassOrder, openSection };   // for the phone layout
 })();
 </script>
 <script>
@@ -6000,6 +6802,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         rows: content(ctx).groups.flatMap(g => g.rules.map(x => [g.title, x.label, x.value, x.basis, x.range, x.note, x.source])) };
     },
   });
+  App.shared.methods = { BASICS, LIMITS, LABELS, SIGNS, content, chip };
 })();
 </script>
 <script>
@@ -6455,6 +7258,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
           rows: r.sections.map(s => [s.title, s.students, s.show === false ? '' : figure(s.average), s.previousTest, s.show === false || s.previousShow === false ? '' : figure(s.previous), figure(change(s))]) };
     },
   });
+  App.shared.overview = { FEW, change, lineOf, gaps, trendPoints, axis, nameThePoints, bandName, itemOf, firstThings, kindChip, checked, more, scopeLine, leftOut, follow, openAll, bars };   // for the phone layout
 })();
 </script>
 <script>
@@ -6944,6 +7748,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
 
     exportData,
   });
+  App.shared.reports = { reportsFor, withAdmissions, testWords, filterWords, filtered, chosenSection, paper, frameOf, readAddress, titleOf, exportData, redraw, now: () => ({ open, section, every, bare }), put: x => { ({ open, section, every, bare } = { open, section, every, bare, ...x }); } };
 })();
 </script>
 <script>
@@ -7056,6 +7861,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         rows: r.sheets.map(s => [s.title, s.received ? 'Yes' : 'No', s.day, s.sender, s.received ? s.students : '', s.checks.map(c => c.text).join(' | ')]) };
     },
   });
+  App.shared.sheets = { day, count, state, said, map, full, papersIn };
 })();
 </script>
 <script>
@@ -7216,6 +8022,7 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
           reason(s), (s.below || []).join('; '), (s.absentFrom || []).join('; '), (s.borderline || []).map(b => `${b.subject}: ${b.words}`).join('; ')])) };
     },
   });
+  App.shared.students = { listsOf, headLists, shownList, rowsOf, figureOf, tooFew, NEEDS_TWO, belowWord, bandName, reason, known, count, percent, studentDrawer };      // for the phone layout
 })();
 </script>
 <script>
@@ -7390,6 +8197,997 @@ body:has(.on-paper) #view{margin:0;padding:0;animation:none!important}
         rows: r.teachers.filter(t => t.teacher).concat(nameless.length ? { teacher: '', rows: nameless } : []).flatMap(t => t.rows.map(x => [t.teacher, kind(t, x), x.title, x.subject,
           x.show === false ? '' : round(x.average), x.show === false ? '' : round(x.belowShare), x.words || '', x.detail || '', known(x.commonPapers) ? x.commonPapers : '', x.reasonWords || '', x.need || '',
           [x.note, x.handoverWords, x.shared, x.teacherChanged ? `Took over from ${x.teacherChanged.from} on ${longDay(x.teacherChanged.on)}` : ''].filter(Boolean).join('; ')])) };
+    },
+  });
+  App.shared.teachers = { groups, others, motherOf, takes, count, teacherDrawer, classDrawer, namelessDrawer };      // for the phone layout
+})();
+</script>
+<script>
+/* Admissions on a phone: students now, who is new and who left, then the same for each Village / City. */
+(function () {
+  'use strict';
+
+  const TOP = 8;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const S = () => App.shared.admissions;
+
+  function placeRow(p, i, most, left, fmt, all) {
+    return `<li${i >= TOP && !all ? ' hidden' : ''}><div class="p-row"><span class="p-main"><strong>${fmt.esc(p.place)}</strong><small>${fmt.num(p.joined)} new${left ? ` · ${fmt.num(p.left)} left` : ''}</small>
+      <i class="share" aria-hidden="true"><u style="width:${(p.now / most * 100).toFixed(1)}%"></u></i></span><span class="p-end"><b>${fmt.num(p.now)}</b></span></div></li>`;
+  }
+
+  App.registerPhone('admissions', {
+    render(r, ctx) {
+      const { fmt } = ctx, { admissionsOf, narrow, showsLeft, signed, note, has } = S(), a = admissionsOf(r, ctx), t = a.totals;
+      if (!a.available || !a.places.length) {
+        return `<div class="p-admissions"><section class="p-card empty"><div class="logo">${icon('admissions')}</div><h2>Nothing to compare yet</h2><p>${a.available ? 'No students match these filters.' : 'This needs sheets with Village / City from two sessions or tests.'}</p></section></div>`;
+      }
+      const left = showsLeft(a, ctx), entry = (a.entryInView !== undefined ? a.entryInView : !narrow(ctx) && !ctx.filters.places.length) && a.classes.find(c => c.classNo === a.entryClass);
+      const stat = (n, name) => `<div><b>${fmt.num(n)}</b><span>${name}</span></div>`;
+      const places = [...a.places].sort((x, y) => y.now - x.now), most = Math.max(...places.map(p => p.now), 1), all = places.length <= TOP + 1;
+      return `<div class="p-admissions">
+        <section class="p-card" aria-label="Headline figures"><div class="p-hero"><h2 class="p-label">Students now</h2>
+          <div><p class="p-big">${fmt.num(t.now)}</p><p class="p-note">${has(t.change) ? `${signed(t.change)} since ${fmt.esc(a.base)}` : `Session ${fmt.esc(r.session)}`}</p></div></div>
+          <div class="p-stats">${stat(t.joined, 'New')}${left ? stat(t.left, 'Left') : ''}${left && !a.nowOnly ? stat(t.passedOut, 'Passed out') : ''}</div></section>
+        <section class="p-card"><div class="p-h"><h2>Village / City</h2><span class="key">Students now</span></div>
+          <ul class="p-rows">${places.map((p, i) => placeRow(p, i, most, left, fmt, all)).join('')}</ul>
+          ${all ? '' : `<button type="button" class="show-all" data-all>Show all ${places.length} places</button>`}</section>
+        ${a.classes.length > 1 ? `<section class="p-card lone"><button type="button" class="p-row" data-table aria-haspopup="dialog"><span class="p-main"><strong>New and left by class</strong></span>${icon('right')}</button></section>` : ''}
+        <div class="notes">${entry && a.entryJoined ? `<p>${fmt.num(a.entryJoined)} of the new students are in ${fmt.esc(entry.label)}, the entry class.</p>` : ''}${left ? note(a, fmt) : ''}</div></div>`;
+    },
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-admissions');
+      view.addEventListener('click', e => {
+        const more = e.target.closest('[data-all]');
+        if (more) {
+          view.querySelectorAll('li[hidden]').forEach(x => { x.hidden = false; });
+          more.remove();
+        } else if (e.target.closest('[data-table]')) S().tables(ctx.result, ctx);
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Classes on a phone: one thing at a time, chosen at the top. Sections in class order, then one class test by
+   test (or round by round over all weekly tests), then the subjects in class order. The words, changes, points
+   and the drawer of a class section are those of views/classes.js; a raw change stays grey. */
+(function () {
+  'use strict';
+
+  const has = x => x !== null && x !== undefined;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const keyOf = s => `${s.classNo}|${s.section}`;
+  const isPeriod = r => r.mode === 'period';
+  const className = s => s.section ? s.title.slice(0, -s.section.length).trim() : s.title;
+
+  let tab = 'sections';      // kept while the page is drawn again, and back to the first when it is opened anew
+  let classNo = null;        // the class picked under Over time
+
+  const fine = (text, fmt) => text ? `<p class="p-fine">${fmt.esc(text)}</p>` : '';
+
+  // ---------------------------------------------------------------- sections
+
+  function sectionsPart(r, ctx) {
+    const { fmt, verdict } = ctx, S = App.shared.classes, classes = new Map(), bases = new Map();
+    r.sections.forEach(s => {
+      const basis = S.basisOf(s, r);
+      classes.set(s.classNo, (classes.get(s.classNo) || []).concat(s));
+      if (basis) bases.set(basis, (bases.get(basis) || 0) + 1);
+    });
+    // what a change compares is said once for the list, and only a section that compares other tests says its own
+    const usual = [...bases].sort((a, b) => b[1] - a[1]).map(([basis]) => basis)[0] || '';
+    const cell = s => {
+      const basis = S.basisOf(s, r);
+      return `<button type="button" data-section="${fmt.esc(keyOf(s))}" aria-haspopup="dialog">${s.section ? `<span class="nm"><span class="sr">${fmt.esc(className(s))} </span>${fmt.esc(s.section)}</span>` : `<span class="sr">${fmt.esc(s.title)}</span>`}
+        ${s.show === false ? `<span class="few">${S.FEW}</span>` : `<span class="fg"><b>${fmt.pct(s.average)}</b>${has(S.change(s)) ? `<small>${S.shownChange(s, fmt)}</small>` : ''}</span>`}
+        ${s.groupNote && s.show !== false ? `<small>${fmt.esc(S.capital(s.groupNote))}</small>` : ''}${basis && basis !== usual ? `<small>${fmt.esc(basis)}</small>` : ''}${verdict.status(s)}${icon('right')}</button>`;
+    };
+    const row = list => `<li><h3>${fmt.esc(className(list[0]))}</h3><div class="cells" style="--n:${Math.min(list.length, 3)}">${list.map(cell).join('')}</div></li>`;
+    const average = r.totals.show === false ? null : r.totals.average;
+    return `<section class="p-card"><div class="p-h"><h2>Class sections</h2>${has(average) ? `<span class="key">Average ${fmt.pct(average)}</span>` : ''}</div>
+      <ul class="by-class">${[...classes.values()].map(row).join('')}</ul>${fine(usual && `Change: ${usual}${bases.size > 1 ? ', unless a section names other tests' : ''}`, fmt)}${fine(r.averageNote, fmt)}${S.judged(r) ? fine(r.scopeNote, fmt) : ''}</section>`;
+  }
+
+  // ---------------------------------------------------------------- one class over time
+
+  const picks = (list, chosen, fmt) => list.length < 2 ? '' : `<div class="p-seg which" role="group" aria-label="Show one class">${list.map(c =>
+    `<button type="button" data-class="${c.classNo}" aria-pressed="${c === chosen}">${fmt.esc(c.label || c.title)}</button>`).join('')}</div>`;
+
+  /* A chart scale that holds the values, in steps of five. */
+  const scale = values => ({ yMin: Math.max(0, Math.floor((Math.min(...values) - 1) / 5) * 5), yMax: Math.min(100, Math.ceil((Math.max(...values) + 1) / 5) * 5) });
+
+  function trendPart(r, ctx) {
+    const { fmt } = ctx, S = App.shared.classes, inView = new Set(r.sections.map(s => s.classNo));
+    const lines = S.classLines(r, ctx).filter(c => inView.has(c.classNo));
+    if (!lines.length) return '<section class="p-card"><p class="p-note">Nothing to show yet</p></section>';
+    if (lines[0].points.length < 2) {
+      const items = lines.map(c => ({ name: c.label.replace(/^Class /, ''), value: has(c.points[0].average) ? Math.round(c.points[0].average) : null, color: '--c1' }));
+      return `<section class="p-card"><div class="p-h"><h2>Class averages</h2><span class="key">${fmt.esc(lines[0].points[0].testName)}</span></div>${
+        lines.some(S.seen) ? Charts.columns({ unit: '%', height: 190, items }) : `<p class="p-note">${S.FEW}</p>`}</section>`;
+    }
+    const c = lines.find(x => x.classNo === classNo) || lines[0], values = c.points.map(p => p.average), known = values.filter(has);
+    return `${picks(lines, c, fmt)}<section class="p-card"><div class="p-h"><h2>${fmt.esc(c.label)}, average by test</h2></div>${
+      known.length ? Charts.line({ labels: c.points.map(p => p.testName), unit: '%', height: 200, ...scale(known), series: [{ name: c.label, values, color: '--c1', highlight: true }] })
+        : `<p class="p-note">${c.points.some(p => p.few) ? S.FEW : 'Nothing to show yet'}</p>`}</section>`;
+  }
+
+  /* A round that is not complete has other subjects in it, so it stands apart. */
+  function roundsPart(r, ctx) {
+    const { fmt } = ctx, S = App.shared.classes, c = r.rounds.find(x => x.classNo === classNo) || r.rounds[0];
+    const sections = [...new Set(c.rounds.flatMap(x => x.sections.map(s => s.section)))];
+    const figure = s => !s || !has(s.average) ? '–' : s.show === false ? `<span class="few">${S.FEW}</span>` : fmt.pct(s.average);
+    const line = x => `<tr><th scope="row">Round ${x.number}<small>${S.day(x.from)}${x.to !== x.from ? ` to ${S.day(x.to)}` : ''}</small></th>${
+      sections.map(name => `<td>${figure(x.sections.find(s => s.section === name))}</td>`).join('')}</tr>${
+      x.complete ? '' : `<tr class="why"><td colspan="${sections.length + 1}">Round not complete. Missing ${fmt.esc(x.missing.join(', '))}</td></tr>`}`;
+    return `${picks(r.rounds, c, fmt)}<section class="p-card"><div class="p-h"><h2>${fmt.esc(c.title)} by round</h2></div>
+      <table class="rounds"><thead><tr><th><span class="sr">Round</span></th>${sections.map(n => `<th scope="col">${fmt.esc(n || 'Average')}</th>`).join('')}</tr></thead>
+      <tbody>${c.rounds.filter(x => x.complete).concat(c.rounds.filter(x => !x.complete)).map(line).join('')}</tbody></table>
+      <p class="p-fine">One round is every subject once</p></section>`;
+  }
+
+  // ---------------------------------------------------------------- subjects
+
+  /* The points of one subject's line: its papers by date, or the unit tests. */
+  function pointsOf(s, r) {
+    const S = App.shared.classes;
+    if (isPeriod(r)) return S.byDay(S.gaps(s.points)).filter(p => has(p.average)).map(p => ({ label: S.day(p.day), name: p.name, average: p.average }));
+    const own = (r.subjectTrend || []).find(x => x.key === s.key);
+    return own ? S.gaps(own.points || []).map(p => ({ label: p.testName, name: p.testName, average: p.average })) : [];
+  }
+
+  function subjectsPart(r, ctx) {
+    const { fmt } = ctx, S = App.shared.classes;
+    return `<section class="p-card"><div class="p-h"><h2>Subject averages</h2>${isPeriod(r) ? '<span class="key">Average so far</span>' : ''}</div>
+      <ul class="p-rows">${S.inClassOrder(r).map(s => `<li><button type="button" class="p-row" data-subject="${fmt.esc(s.key)}" aria-haspopup="dialog"><span class="p-main"><strong>${fmt.esc(s.name)}</strong></span>
+        ${s.show === false ? `<span class="few">${S.FEW}</span>` : `<span class="bar" aria-hidden="true">${has(s.average) ? `<i style="width:${s.average.toFixed(1)}%"></i>` : ''}</span><span class="p-end"><b>${fmt.pct(s.average)}</b></span>`}${icon('right')}</button></li>`).join('')}</ul></section>`;
+  }
+
+  function openSubject(s, r, ctx) {
+    const { fmt } = ctx, S = App.shared.classes, points = pointsOf(s, r), known = points.map(p => p.average).filter(has), hidden = s.show === false;
+    const facts = hidden ? [] : [[S.lineWord(s, r), has(s.passed) && has(s.appeared) ? `${s.passed} of ${s.appeared}` : ''], ['Change', has(S.change(s)) ? S.shownChange(s, fmt) : '', S.basisOf(s, r)]].filter(([, v]) => v);
+    ctx.openDrawer({ title: s.name, html: `<div class="p-classes in-drawer"><p class="p-note">${isPeriod(r) ? 'Average so far' : 'Average'}</p>${hidden ? `<p class="few-big">${S.FEW}</p>` : `<p class="p-big">${has(s.average) ? `${s.average.toFixed(1)}<small>%</small>` : '–'}</p>`}
+      ${facts.length ? `<dl class="facts">${facts.map(([k, v, under]) => `<div><dt>${fmt.esc(S.capital(k))}${under ? `<small>${fmt.esc(under)}</small>` : ''}</dt><dd>${fmt.esc(v)}</dd></div>`).join('')}</dl>` : ''}
+      ${known.length < 2 ? '' : `<h3>${isPeriod(r) ? 'Paper by paper' : 'Test by test'}</h3>${Charts.line({ labels: points.map(p => p.label), unit: '%', height: 180, ...scale(known), series: [{ name: s.name, values: points.map(p => p.average), color: '--c1', highlight: true }] })}`}</div>` });
+  }
+
+  // ---------------------------------------------------------------- the page
+
+  /* Over all unit tests there are no rounds, and nothing to show for one class over time. */
+  function partsOf(r) {
+    const over = isPeriod(r) ? (r.rounds || []).length ? roundsPart : null : trendPart;
+    return [['sections', 'Sections', sectionsPart], ['time', 'Over time', over], ['subjects', 'Subjects', subjectsPart]].filter(([, , part]) => part);
+  }
+
+  function inside(r, ctx) {
+    const parts = partsOf(r), now = parts.find(([name]) => name === tab) || parts[0];
+    return `<div class="p-seg" role="group" aria-label="Show">${parts.map(([name, label]) => `<button type="button" data-tab="${name}" aria-pressed="${name === now[0]}">${label}</button>`).join('')}</div>${now[2](r, ctx)}`;
+  }
+
+  App.registerPhone('classes', {
+    render(r, ctx) {
+      if (!document.querySelector('main .p-classes')) { tab = 'sections'; classNo = null; }
+      return `<div class="p-classes">${inside(r, ctx)}</div>`;
+    },
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-classes'), r = ctx.result;
+      const showPick = left => {          // the class picked stays in sight in its row
+        const row = view.querySelector('.which'), on = row && row.querySelector('[aria-pressed=true]');
+        if (!on) return;
+        row.scrollLeft = left;
+        const a = on.getBoundingClientRect(), b = row.getBoundingClientRect();
+        if (a.left < b.left + 16) row.scrollLeft += a.left - b.left - 16;
+        else if (a.right > b.right - 16) row.scrollLeft += a.right - b.right + 16;
+      };
+      const again = selector => {
+        const old = view.querySelector('.which'), left = old ? old.scrollLeft : 0;
+        view.innerHTML = inside(r, ctx);
+        Charts.bind(view);
+        const button = view.querySelector(selector);
+        showPick(left);
+        if (button) button.focus({ preventScroll: true });
+      };
+      showPick(0);
+      view.addEventListener('click', e => {
+        const at = name => e.target.closest(`[data-${name}]`), to = at('tab'), pick = at('class'), cell = at('section'), one = at('subject');
+        if (to) { tab = to.dataset.tab; again(`[data-tab="${tab}"]`); }
+        else if (pick) { classNo = Number(pick.dataset.class); again(`[data-class="${classNo}"]`); }
+        else if (cell) App.shared.classes.openSection(r.sections.find(s => keyOf(s) === cell.dataset.section), ctx);
+        else if (one) openSubject(r.subjects.find(s => s.key === one.dataset.subject), r, ctx);
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Methods on a phone: how the figures are made, in a few sentences; every rule and limit is one tap further. */
+(function () {
+  'use strict';
+
+  const S = () => App.shared.methods;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const card = (title, html, name) => `<section class="p-card${name ? ' ' + name : ''}">${title ? `<div class="p-h"><h2>${title}</h2></div>` : ''}${html}</section>`;
+  const points = list => `<ul class="points">${list.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  const PARTS = { rules: 'All rules', limits: 'All limits', refuses: 'What this tool will not work out' };
+
+  /* A rule opens in place. A long value goes under it, with the rest. */
+  function rule(x, esc) {
+    const long = x.value.length > 12, facts = [[long ? 'Value' : '', x.value], ['Sensible range', x.range], ['Source', x.source]].filter(f => f[0] && f[1]);
+    return `<li><details><summary class="p-row"><span class="p-main"><strong>${esc(x.label)}</strong></span>${long ? '' : `<span class="p-end"><b>${esc(x.value)}</b></span>`}${icon('down')}</summary>
+      <div class="in">${x.note ? `<p>${esc(x.note)}</p>` : ''}<dl>${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}<div><dt>How sure</dt><dd>${x.basis}: ${S().LABELS[x.basis][0].toLowerCase()}${S().LABELS[x.basis].slice(1)}</dd></div></dl></div></details></li>`;
+  }
+
+  function open(what, ctx) {
+    const { esc } = ctx.fmt, { groups, refuses, caveats } = S().content(ctx), units = groups.some(g => g.rules.some(x => /\bin (errors|spreads)\b/.test(x.label)));
+    const html = what === 'limits' ? points(caveats.map(esc)) : what === 'refuses' ? `<ul class="refuses">${refuses.map(x => `<li><strong>${esc(x.what)}</strong><p>${esc(x.why)}</p></li>`).join('')}</ul>`
+      : `${units ? '<p class="p-note">Error: the usual size of a gap due to chance. Spread: how widely marks vary.</p>' : ''}${groups.map(g => `<h3 class="p-group">${g.title}</h3><ul class="p-rows">${g.rules.map(x => rule(x, esc)).join('')}</ul>`).join('')}`;
+    ctx.openDrawer({ title: PARTS[what], html: `<div class="p-methods">${html}</div>` });
+  }
+
+  App.registerPhone('methods', {
+    render(r, ctx) {
+      const { esc } = ctx.fmt, { BASICS, LIMITS, SIGNS, content } = S(), { groups, refuses, caveats } = content(ctx);
+      const signs = Object.keys(SIGNS).filter(key => (r.legend || {})[key]), sizes = { rules: groups.reduce((n, g) => n + g.rules.length, 0), limits: caveats.length, refuses: refuses.length };
+      return `<div class="p-methods">${card('', `<ul class="basics">${BASICS.map(([id, text]) => `<li>${icon(id)}<span>${text}</span></li>`).join('')}</ul>`)}
+        ${signs.length ? card('What the signs mean', `<ul class="signs">${signs.map(key => `<li class="is-${key}"><strong>${SIGNS[key]}</strong><p>${esc(r.legend[key])}</p></li>`).join('')}</ul>`) : ''}
+        ${card('Limits', points(LIMITS))}
+        ${card('', `<ul class="p-rows">${Object.entries(PARTS).map(([key, title]) => `<li><button type="button" class="p-row" data-part="${key}" aria-haspopup="dialog"><span class="p-main"><strong>${title}</strong></span><span class="p-end"><b>${sizes[key]}</b></span>${icon('right')}</button></li>`).join('')}</ul>`, 'lone')}</div>`;
+    },
+
+    bind(root, ctx) {
+      root.querySelector('.p-methods').addEventListener('click', e => {
+        const part = e.target.closest('[data-part]');
+        if (part) open(part.dataset.part, ctx);
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Overview on a phone: one figure, what to look at first, the way to the brief, then how the average moved
+   and the result bands. The words, drawers and points of the charts are those of views/overview.js. */
+(function () {
+  'use strict';
+
+  const has = x => x !== null && x !== undefined;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const people = (n, fmt) => `${fmt.num(n)} student${n === 1 ? '' : 's'}`;
+  const of = (n, total) => `${n}${has(total) ? ` <small>of ${total}</small>` : ''}`;
+
+  // ---------------------------------------------------------------- the headline
+
+  const stat = (name, figure, words) => `<button type="button" data-to="${name}"><b>${figure}</b><span>${words}</span></button>`;
+
+  function hero({ label, average, note, values, stats }, r, ctx) {
+    const S = App.shared.overview, known = values.filter(has);
+    return `<section class="p-card" aria-label="Headline figures"><div class="p-hero"><h2 class="p-label">${label}</h2>
+        <div>${average === null ? `<p class="few-big">${S.FEW}</p>` : `<p class="p-big">${has(average) ? `${average.toFixed(1)}<small>%</small>` : '–'}</p>`}${note ? `<p class="p-note">${note}</p>` : ''}</div>
+        ${known.length > 1 && average !== null ? Charts.spark({ values, width: 112, height: 48 }) : ''}</div>
+      ${S.leftOut(r, ctx.fmt)}<div class="p-stats">${stats.join('')}</div></section>`;
+  }
+
+  /* The change from the earlier average that the chart below shows, so that the two agree. */
+  function movedFrom(r, points, fmt) {
+    const S = App.shared.overview, t = r.totals, sat = has(t.sat) ? t.sat : t.appeared;
+    const earlier = [...new Set(r.sections.filter(s => has(S.change(s)) && s.previousTest).map(s => s.previousTest))];
+    const against = earlier.length > 1 ? 'similar tests' : earlier[0] || t.previousTest;
+    if (t.show === false) return '';
+    if (!has(S.change(t)) || !against) return t.notAveraged ? `${sat - t.notAveraged} of ${many(sat, 'student')}` : people(sat, fmt);
+    const last = points[points.findIndex(p => p.testName === r.testName) - 1];
+    return `${fmt.change(last && last.testName === against && has(last.average) ? last.average : t.average - t.change, t.average)} from ${fmt.esc(against)}`;
+  }
+
+  function testHero(r, ctx, points) {
+    const { fmt, filters } = ctx, t = r.totals, S = App.shared.overview;
+    // needing help is two subjects or more, so with one subject the engine counts those below its line
+    const help = has(t.needsHelp) ? stat('needsHelp', fmt.num(t.needsHelp), 'Need help')
+      : stat('belowLine', has(t.belowLine) ? fmt.num(t.belowLine) : '–', fmt.esc(has(t.belowLine) && t.belowLineLabel || t.needsHelpNote || 'Need help'));
+    return hero({ label: filters.classes.length || filters.sections.length || filters.places.length ? 'Average' : 'School average',
+      average: t.show === false ? null : t.average, note: movedFrom(r, points, fmt), values: points.map(p => p.average),
+      stats: [stat('students', has(t.passedAll) ? of(fmt.num(t.passedAll), has(t.satAll) ? fmt.num(t.satAll) : null) : '–', fmt.esc(S.lineOf(r).label)),
+        help, stat('sheets', of(t.sheetsReceived, t.sheetsExpected), 'Sheets received')] }, r, ctx);
+  }
+
+  function periodHero(r, ctx, points) {
+    const { fmt } = ctx, t = r.totals, few = t.show === false;
+    return hero({ label: 'Average so far', average: few ? null : t.average, note: `${people(t.students, fmt)}, ${many(t.tests, 'test')}`, values: points.map(p => p.average),
+      stats: [stat('classes', fmt.num(t.papers), t.papers === 1 ? 'Paper' : 'Papers'),
+        stat('students', few || !has(t.passRate) ? '–' : fmt.pct(t.passRate), fmt.esc(App.shared.overview.lineOf(r).rateLabel)),
+        stat('all', t.checked ? of(t.standOut, t.checked) : '–', 'Stand out')] }, r, ctx);
+  }
+
+  // ---------------------------------------------------------------- what to look at first
+
+  /* The averages before and now, one after the other. Which section is behind a change is not known, so
+     they all look alike. */
+  function figures(list, others, fmt) {
+    const { FEW } = App.shared.overview;
+    const one = (name, x) => {
+      const side = (figure, show) => show === false ? null : has(figure) ? fmt.pct(figure, 0) : '–';
+      const before = side(x.before, x.beforeShow), now = side(x.now, x.nowShow);
+      return `<span>${name ? `<b>${fmt.esc(name)}</b> ` : ''}${before === null && now === null ? FEW : `${before || FEW} → ${now || FEW}`}</span>`;
+    };
+    return list.map(s => one(s.section, s)).concat(others ? one('Others', others) : []).join('');
+  }
+
+  function findingRow(p, n, r, ctx) {
+    const { fmt, verdict } = ctx, S = App.shared.overview, item = S.itemOf(p, r), list = p.sections || item && item.sections || [], t = r.totals;
+    // the rule behind "need help" is on the page the row opens
+    const about = p.kind !== 'help' ? '' : has(t.needsHelp) ? `Of ${people(t.inView, fmt)}` : `Of ${people(t.sat, fmt)} with a result`;
+    return `<li><button type="button" class="p-row" data-first="${n}"><span class="p-main"><span class="top-line"><strong>${fmt.esc(p.title)}</strong>${item ? S.kindChip(p, item, verdict) : ''}</span>
+      <small class="${list.length ? 'figs' : ''}">${list.length ? figures(list, item && item.others, fmt) : about || fmt.esc(p.words)}</small></span>${icon('right')}</button></li>`;
+  }
+
+  function startCard(r, ctx) {
+    const { fmt } = ctx, S = App.shared.overview, first = S.firstThings(r), words = S.checked(r.totals), calm = r.prioritiesNote || words || 'Nothing to show yet';
+    return `<section class="p-card start"><div class="p-h"><h2>Start here</h2></div>${S.scopeLine(r, fmt)}
+      ${first.length ? '' : `<p class="calm">${r.totals.checked ? icon('check') : ''}<span>${fmt.esc(calm)}</span></p>`}
+      <ul class="p-rows">${first.map((p, n) => findingRow(p, n, r, ctx)).join('')}${
+  S.more(r) ? `<li><button type="button" class="p-row see-all" data-to="all" aria-haspopup="dialog"><span class="p-main"><strong>See all</strong></span>${icon('right')}</button></li>` : ''}</ul>
+      ${words && (first.length || words !== calm) ? `<p class="p-fine">${fmt.esc(words)}</p>` : ''}</section>`;
+  }
+
+  // ---------------------------------------------------------------- the rest
+
+  const briefCard = `<section class="p-card brief"><button type="button" class="p-row" data-to="brief">${icon('reports')}<span class="p-main"><strong>Principal's brief</strong><small>One page to print or share</small></span>${icon('right')}</button></section>`;
+
+  /* Left out until there are two tests to join. */
+  function trendCard(points, subject, name, fmt) {
+    if (points.filter(p => has(p.average)).length < 2) return '';
+    return `<section class="p-card" data-trend><div class="p-h"><h2>${fmt.esc(subject ? `${subject} average by test` : 'Average by test')}</h2></div>${
+      Charts.line({ labels: App.shared.overview.axis(points, name), unit: '%', height: 150, series: [{ values: points.map(p => p.average), color: '--c1', highlight: true }] })}</section>`;
+  }
+
+  function bandsCard(r, fmt) {
+    const { FEW, bandName } = App.shared.overview, total = r.bands.reduce((n, b) => n + b.students, 0);
+    if (!total) return '';
+    const hidden = r.totals.show === false, bands = r.bands.map((b, i) => ({ name: bandName(b.label), n: b.students, color: `var(--band-${i + 1})` }));
+    return `<section class="p-card"><div class="p-h"><h2>Result bands</h2>${hidden ? '' : `<span class="key">${people(total, fmt)}</span>`}</div>
+      ${hidden ? `<p class="p-note">${FEW}</p>` : `<div class="stack-bar" aria-hidden="true">${bands.filter(b => b.n).map(b => `<i style="flex-grow:${b.n};background:${b.color}"></i>`).join('')}</div>
+      <ul class="band-key">${bands.map(b => `<li><i style="background:${b.color}" aria-hidden="true"></i><span>${fmt.esc(b.name)}</span><b>${fmt.num(b.n)}</b></li>`).join('')}</ul>`}</section>`;
+  }
+
+  const subjectsCard = (r, fmt) => !r.subjects.length ? '' : `<section class="p-card subjects"><div class="p-h"><h2>Subjects</h2><span class="key">Average so far</span></div>${
+    App.shared.overview.bars(r.subjects.map(s => ({ ...s, tip: `${fmt.pct(s.average)}\n${many(s.papers, 'paper')}` })), fmt)}</section>`;
+
+  const isPeriod = r => r.mode === 'period';
+  const nameOf = r => isPeriod(r) ? p => p.name : p => p.testName;
+  const trendOf = (r, ctx) => isPeriod(r) ? { subject: '', points: App.shared.overview.gaps(r.byTest) } : App.shared.overview.trendPoints(r, ctx);
+
+  /* The brief for what is chosen now. The report is named in the address, which App's own links leave out. */
+  function openBrief({ filters }) {
+    const parts = Object.entries(filters).filter(([, v]) => Array.isArray(v) ? v.length : v).map(([k, v]) => `${k}=${[].concat(v).map(encodeURIComponent).join(',')}`);
+    addEventListener('hashchange', () => scrollTo(0, 0), { once: true });
+    location.hash = `#/reports?${parts.concat('report=brief').join('&')}`;
+  }
+
+  App.registerPhone('overview', {
+    render(r, ctx) {
+      const { fmt } = ctx, { subject, points } = trendOf(r, ctx);
+      return `<div class="p-overview">${isPeriod(r) ? periodHero(r, ctx, points) : testHero(r, ctx, points)}${startCard(r, ctx)}${briefCard}${
+        trendCard(points, subject, nameOf(r), fmt)}${isPeriod(r) ? subjectsCard(r, fmt) : bandsCard(r, fmt)}</div>`;
+    },
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-overview'), r = ctx.result, S = App.shared.overview, chart = view.querySelector('[data-trend]');
+      if (chart) S.nameThePoints(chart, trendOf(r, ctx).points, nameOf(r));
+      view.addEventListener('click', e => {
+        const first = e.target.closest('[data-first]'), at = e.target.closest('[data-to]'), to = at && at.dataset.to;
+        if (first) S.follow(S.firstThings(r)[first.dataset.first], r, ctx);
+        else if (to === 'all') S.openAll(r, ctx);
+        else if (to === 'brief') openBrief(ctx);
+        else if (to === 'needsHelp' || to === 'belowLine') S.follow({ target: { view: 'students', open: { type: 'list', name: to } } }, r, ctx);
+        else if (to) ctx.go(to);
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Reports on a phone: the list, and each report as something to read. The report itself is the paper of
+   views/reports.js: its figures, tables and sentences are taken from there and set as rows, so that a phone
+   never says anything else than the paper. Printing always gets the paper.
+   In the address, report= is the report, as on a computer, and of= the class section of a class report. */
+(function () {
+  'use strict';
+
+  const FOLD = 8;                  // rows of a long list shown at first
+  const LONG = ['brief', 'summary', 'admissions'];   // here only the first part is open
+  const S = () => App.shared.reports;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const many = (n, one) => `${n} ${n === 1 ? one : one + 's'}`;
+  let shown = null;                // { view, ctx } on the page now
+  let readAt = '';                 // the address of= was last taken from
+  let all = false;                 // every class report is open: kept here, as printing puts it back
+
+  // ---------------------------------------------------------------- what is open
+
+  const asked = () => new URLSearchParams(location.hash.split('?')[1] || '');
+
+  /* A link to a report, with the filters of now. */
+  function to({ filters }, report, of) {
+    const parts = Object.entries(filters).filter(([, v]) => Array.isArray(v) ? v.length : v).map(([k, v]) => `${k}=${[].concat(v).map(encodeURIComponent).join(',')}`);
+    if (report) parts.push(`report=${report}`);
+    if (of) parts.push(`of=${encodeURIComponent(of)}`);
+    return `#/reports?${parts.join('&')}`;
+  }
+
+  /* stays: a filter was changed with a report open, which the shell's new address does not name. */
+  function follow(r, stays) {
+    const has = asked().has('report');
+    S().readAddress(r);
+    if (has) all = S().now().every;
+    else if (!stays) all = false;
+    S().put(has || stays ? { every: all } : { open: '', every: false });
+    if (location.hash !== readAt && asked().get('of')) S().put({ section: asked().get('of') });
+    readAt = location.hash;
+  }
+
+  // ---------------------------------------------------------------- the list
+
+  const nameOf = x => x.key === 'class' ? 'Class report' : x.name;
+
+  function row(x, r, ctx) {
+    const [n, word] = x.figure(r, ctx.fmt), ready = x.has(r), inside = `${icon(x.icon)}<span class="p-main"><strong>${ctx.fmt.esc(nameOf(x))}</strong><small>${ctx.fmt.esc(x.about)}</small></span>
+      <span class="p-end"><b>${n}</b>${word ? `<small>${ctx.fmt.esc(word)}</small>` : ''}</span>`;
+    return `<li>${ready ? `<a class="p-row" href="${ctx.fmt.esc(to(ctx, x.key))}">${inside}${icon('right')}</a>` : `<div class="p-row off">${inside}</div>`}</li>`;
+  }
+
+  function list(r, ctx) {
+    const { esc } = ctx.fmt, reports = S().reportsFor(r), brief = reports.find(x => x.key === 'brief'), n = r.sections.length;
+    const whole = n < 2 ? '' : `<li><a class="p-row" href="${esc(to(ctx, 'classes'))}">${icon('print')}<span class="p-main"><strong>All class reports</strong><small>To print or save as PDF</small></span>
+      <span class="p-end"><b>${n}</b><small>pages</small></span>${icon('right')}</a></li>`;
+    return `<section class="p-card lone"><ul class="p-rows">${row(brief, r, ctx)}</ul></section>
+      <section class="p-card lone"><ul class="p-rows">${reports.filter(x => x !== brief).map(x => row(x, r, ctx) + (x.key === 'class' ? whole : '')).join('')}</ul></section>`;
+  }
+
+  // ---------------------------------------------------------------- from the paper to rows
+
+  /* A cell or line of the paper: its own text, and its small lines. */
+  function split(el) {
+    const own = el.cloneNode(true), small = [...own.querySelectorAll('small')].map(s => { s.remove(); return s.innerHTML; });
+    const strong = own.querySelector('strong');
+    return { text: own.textContent.trim(), html: (strong ? strong.innerHTML : own.innerHTML).trim(), small, chip: (own.querySelector('.chip') || {}).outerHTML || '' };
+  }
+  const cells = tr => [...tr.children].map(split);
+  const said = parts => parts.filter(Boolean).join(' · ');
+  const quiet = text => text ? `<small>${text}</small>` : '';
+  const plainRow = (main, small, end, under) => `<div class="p-row"><span class="p-main"><strong>${main}</strong>${quiet(small)}</span>${end ? `<span class="p-end"><b${/few/.test(end) ? ' class="few-end"' : ''}>${end}</b>${quiet(under)}</span>` : ''}</div>`;
+  const opens = (main, small, end, inside) => `<details><summary class="p-row"><span class="p-main"><strong>${main}</strong>${quiet(small)}</span>${end ? `<span class="p-end"><b${/few/.test(end) ? ' class="few-end"' : ''}>${end}</b></span>` : ''}${icon('down')}</summary><div class="in">${inside}</div></details>`;
+  const rows = (items, name) => `<ul class="p-rows">${items.map((x, i) => `<li${items.length > FOLD + 1 && i >= FOLD ? ' hidden' : ''}>${x}</li>`).join('')}</ul>${
+    items.length > FOLD + 1 ? `<button type="button" class="show-all" data-all>Show all ${items.length}${name ? ` ${name}` : ''}</button>` : ''}`;
+  const facts = pairs => `<dl>${pairs.filter(p => p[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+
+  /* Students of a list, those with the same reason together. */
+  function people(head, body, ctx) {
+    const at = name => head.findIndex(h => h.text === name), father = at("Father's name"), where = at('Class section'), overall = at('Overall'), last = head.length - 1, reasons = new Map();
+    for (const c of body) reasons.set(c[last].text, [...(reasons.get(c[last].text) || []), c]);
+    const grouped = head[last].text === 'Reason';
+    let n = 0;
+    const line = c => plainRow(c[0].html, said([where > 0 && c[where].html, c[father].html && `Father: ${c[father].html}`, !grouped && c[last].html]), c[overall].html)
+      .replace('</small></span>', `</small>${c[last].small.map(quiet).join('')}</span>`);
+    const item = c => `<li${body.length > FOLD + 1 && n++ >= FOLD ? ' hidden' : ''}>${line(c)}</li>`;
+    const blocks = !grouped ? `<ul class="p-rows">${body.map(item).join('')}</ul>` : [...reasons].map(([reason, own]) =>
+      `<div class="same"${body.length > FOLD + 1 && n >= FOLD ? ' hidden' : ''}><h3 class="p-group">${ctx.fmt.esc(reason)}</h3><ul class="p-rows">${own.map(item).join('')}</ul></div>`).join('');
+    return blocks + (body.length > FOLD + 1 ? `<button type="button" class="show-all" data-all>Show all ${body.length} students</button>` : '');
+  }
+
+  /* The subjects of one class section: average and the parallel section on the row, the rest behind it. */
+  function subjects(head, body) {
+    const last = head.length - 1, beside = head.slice(4, last), flagged = c => /\b(bad|warn|good)\b/.test(c[last].chip);
+    return rows(body.map(c => opens(`${c[0].html}${flagged(c) ? c[last].chip : ''}`, c[0].small.join(' · '), c[3].html,
+      facts([[head[1].html, c[1].html], [head[2].html, c[2].html], ...beside.map((h, i) => [h.html, c[4 + i].html]), [head[last].html, flagged(c) ? '' : c[last].chip || c[last].html]])
+        + c[last].small.map(s => `<p>${s}</p>`).join(''))));
+  }
+
+  function table(el, ctx) {
+    const head = [...el.querySelectorAll('thead th')].map(split), first = head.length ? head[0].text : '', groups = el.querySelectorAll('.group').length;
+    if (groups) return grouped(el, head);
+    const body = [...el.querySelectorAll('tbody tr')].map(cells);
+    if (!head.length) return rows(body.map(c => plainRow(`${c[0].html}${c[2].chip}`, said([c[1].html, ...c[2].small]))));
+    if (first === 'Student') return people(head, body, ctx);
+    if (first === 'Subject' && head.length > 4) return subjects(head, body);
+    if (first === 'Subject') return rows(body.map(c => plainRow(c[0].html, `${head[2].html}: ${c[2].html}`, c[1].html)));
+    if (first === 'Class section') return rows(body.map(c => plainRow(c[0].html, many(+c[1].text, 'student'), c[2].html, c[3].text === '–' ? '' : `${c[3].text} change`)), 'class sections');
+    // admissions, by place or by class; the totals are among the figures
+    const at = name => head.findIndex(h => h.text === name), moved = c => said([`${c[at('New')].text} new`, at('Left') > 0 && `${c[at('Left')].text} left`, at('Passed out') > 0 && `${c[at('Passed out')].text} passed out`]);
+    return rows(body.filter(c => c[0].text !== 'Total').map(c => plainRow(c[0].html, moved(c), c[at('Now')].html, at('Change') > 0 ? `${c[at('Change')].text} change` : '')), first === 'Class' ? 'classes' : 'places');
+  }
+
+  /* A table with a heading for each teacher or class section: a row for each, its lines behind it. */
+  function grouped(el, head) {
+    const kind = head[0].text;       // Class: by teacher; Subject: a class section's papers, or a class teacher's subjects
+    return rows([...el.querySelectorAll('tbody')].map(part => {
+      const [top, ...rest] = [...part.children], title = split(top.children[0]), lines = rest.map(cells);
+      if (kind === 'Class') {
+        return opens(title.html, [...new Set(lines.map(c => c[1].html))].join(', '), '', lines.map(c => `<div class="line"><b>${c[0].html} ${c[1].html}</b><b>${c[2].html}</b>
+          <p>${c[4].html}</p>${c[3].text === '–' ? '' : `<small>${head[3].html}: ${c[3].html}</small>`}${c[4].small.map(quiet).join('')}</div>`).join(''));
+      }
+      const papers = head.findIndex(h => h.text === 'Papers');
+      if (papers < 0) return opens(title.html, title.small.join(' · '), '', lines.map(c => `<div class="line"><b>${c[0].html}</b><b>${c[1].html}</b><small>${head[2].html}: ${c[2].html.replace(/<br>/g, ', ')}</small></div>`).join(''));
+      return opens(title.html, many(lines.length, 'subject'), split(top.children[1]).html, lines.map(c => `<div class="line"><b>${c[0].html}</b><b>${c[4].html}</b><small>${said([c[1].html, many(+c[2].text, 'paper')])}</small>${
+        c[5].chip ? `<p>${c[5].chip}</p>` : ''}${c[5].small.map(quiet).join('')}</div>`).join(''));
+    }), kind === 'Class' ? 'teachers' : '');
+  }
+
+  /* The figures at the top, two in a row: value, name and what the paper adds in small letters. */
+  const figures = el => `<div class="p-stats two">${[...el.children].map(d => {
+    const value = split(d.querySelector('dd')), more = value.small.filter(s => !/^Names:/.test(s));
+    return `<div>${/few/.test(value.html) ? `<b class="few-big">${value.html}</b>` : `<b>${value.html}</b>`}<span>${d.querySelector('dt').innerHTML}</span>${more.map(s => `<small>${s}</small>`).join('')}</div>`;
+  }).join('')}</div>`;
+
+  const findings = el => `<ul class="things">${[...el.children].map((li, i, own) => {
+    const top = li.querySelector('div'), small = [...li.children].find(x => x.tagName === 'SMALL');
+    return `<li${own.length > 3 && i >= 3 ? ' hidden' : ''}><div class="top-line"><strong>${top.querySelector('strong').innerHTML}</strong>${(top.querySelector('.chip') || {}).outerHTML || ''}</div><p>${li.querySelector('p').innerHTML}</p>${
+      [...li.querySelectorAll('.sides li')].map(s => { const x = s.cloneNode(true), title = x.querySelector('b'), own = x.querySelector('small'); title.remove(); own.remove(); return `<div class="side-line"><span><b>${title.innerHTML}</b><small>${own.innerHTML}</small></span><span>${x.innerHTML.trim()}</span></div>`; }).join('')}${
+      small ? `<small>${small.innerHTML}</small>` : ''}</li>`;
+  }).join('')}</ul>${el.children.length > 3 ? `<button type="button" class="show-all" data-all>Show all ${el.children.length}</button>` : ''}`;
+
+  /* One block of the paper. The charts are on Overview, and stay on the paper. */
+  function inside(el, ctx) {
+    if (el.matches('.first-things')) return findings(el);
+    if (el.matches('table')) return table(el, ctx);
+    if (el.matches('.needs')) return [...el.children].map(x => inside(x, ctx)).join('');
+    if (el.matches('p')) return `<p class="p-note">${el.innerHTML}</p>`;
+    return '';
+  }
+
+  function reading(report, r, ctx) {
+    const box = document.createElement('template');
+    box.innerHTML = S().paper(report, r, ctx);
+    const paper = box.content.querySelector('.paper'), parts = [], notes = [];
+    let left = false;
+    for (const el of [...paper.children].flatMap(x => x.matches('.whole') ? [...x.children] : [x])) {
+      if (el.matches('.head,.refs,.figs')) continue;
+      else if (el.matches('.pair') || el.querySelector('.hb')) left = true;
+      else if (el.matches('.foot')) notes.push(...[...el.children].slice(0, -1).map(p => p.innerHTML));         // the last line is the day of printing
+      else if (el.matches('p')) (parts.length ? parts[parts.length - 1].fine : notes).push(el.innerHTML);
+      else if (el.matches('h3')) parts.push({ title: el.innerHTML, body: '', fine: [] });
+      else if (el.matches('section')) parts.push({ title: el.querySelector('h3').innerHTML, body: [...el.children].slice(1).map(x => inside(x, ctx)).join(''), fine: [] });
+      else {
+        const open = parts[parts.length - 1], body = inside(el, ctx);
+        if (open && !open.body) open.body = body; else parts.push({ title: report.mode === 'period' ? 'Class sections' : '', body, fine: [] });
+      }
+    }
+    if (report.body && /teachers$/.test(report.key) && parts.length) parts[0].title = 'By teacher';
+    if (left) notes.push('The printed report also has the charts.');
+    const figs = paper.querySelector('.figs');
+    return `${figs ? `<section class="p-card" aria-label="Figures">${figures(figs).replace('p-stats two', 'p-stats two alone')}</section>` : ''}${parts.map((p, i) => {
+      const body = p.body + p.fine.filter(Boolean).map(x => `<p class="p-fine">${x}</p>`).join('');
+      if (i && LONG.includes(report.key) && p.body.includes('<li')) return `<details class="p-card more"><summary><h2>${p.title}</h2>${icon('down')}</summary>${body}</details>`;
+      return `<section class="p-card">${p.title ? `<div class="p-h"><h2>${p.title}</h2></div>` : ''}${body}</section>`;
+    }).join('')}${
+      notes.filter(Boolean).length ? `<div class="notes">${notes.filter(Boolean).map(x => `<p>${x}</p>`).join('')}</div>` : ''}`;
+  }
+
+  // ---------------------------------------------------------------- one report
+
+  const bar = csv => `<div class="actions">${csv ? '<button type="button" class="btn soft" data-csv aria-label="Download CSV">CSV</button>' : ''}<button type="button" class="btn" data-print>Print or save as PDF</button></div>`;
+
+  /* Every class report is a pile of paper: how many pages, and a way into each. */
+  function pile(r, ctx) {
+    const { esc } = ctx.fmt, n = r.sections.length, classes = [...new Set(r.sections.map(s => s.classNo))];
+    const label = s => s.section && s.title.endsWith(s.section) ? s.title.slice(0, -s.section.length).trim() : s.title;
+    return `<section class="p-card pages">${icon('print')}<div><strong>${many(n, 'page')}</strong><p class="p-note">One for each class incharge</p></div></section>
+      <section class="p-card"><div class="p-h"><h2>Read one class report</h2></div><ul class="pick">${classes.map(c => { const own = r.sections.filter(s => s.classNo === c);
+        return `<li><span>${esc(label(own[0]))}</span><div>${own.map(s => `<a href="${esc(to(ctx, 'class', s.title))}" aria-label="${esc(s.title)}">${esc(s.section || 'Open')}</a>`).join('')}</div></li>`; }).join('')}</ul></section>`;
+  }
+
+  function choice(r, ctx) {
+    const { esc } = ctx.fmt, now = S().chosenSection(r);
+    return `<label class="which"><span class="sr">Class section</span><select class="inp" data-pick>${r.sections.map(s => `<option${s === now ? ' selected' : ''}>${esc(s.title)}</option>`).join('')}</select>${icon('down')}</label>`;
+  }
+
+  function page(result, ctx) {
+    const r = S().withAdmissions(result, ctx), { esc } = ctx.fmt, { open, every } = S().now(), report = S().reportsFor(r).find(x => x.key === open);
+    if (!report) return list(r, ctx);
+    const ready = report.has(r), one = report.key === 'class', pages = one && every && ready;
+    const covers = [report.session ? '' : S().testWords(r), report.session || r.mode === 'period' ? `Session ${r.session}` : r.session, S().filtered(ctx) ? S().filterWords(r, ctx, report.session) : ''].filter(Boolean).join(' · ');
+    const incharge = one && !every && ready && S().chosenSection(r).incharge;
+    return `<a class="to-list" href="${esc(to(ctx))}">${icon('right')}Reports</a>
+      <header class="name"><h2>${esc(pages ? 'All class reports' : nameOf(report))}</h2><p>${esc(covers)}${incharge ? `<br>Class incharge: ${esc(incharge)}` : ''}</p></header>
+      ${one && !every && r.sections.length > 1 ? choice(r, ctx) : ''}
+      ${!ready ? '<section class="p-card"><p class="p-note">Nothing to report. Try other filters.</p></section>' : (pages ? pile(r, ctx) : reading(report, r, ctx)) + bar(!pages)}`;
+  }
+
+  function redraw() {
+    shown.view.innerHTML = page(shown.ctx.result, shown.ctx);
+    if (window.Charts) Charts.bind(shown.view);
+    shown.ctx.setTitle(S().titleOf(shown.ctx.result, shown.ctx));
+  }
+
+  // ---------------------------------------------------------------- the address and the printer
+
+  const onPage = () => shown && shown.view.isConnected;
+  const here = () => /^#\/?reports\b/.test(location.hash);
+  const top = () => scrollTo(0, 0);
+
+  /* The shell redraws for another view or filter only; another report= is ours to follow. */
+  addEventListener('hashchange', () => {
+    if (!onPage() || !here()) return;
+    follow(S().withAdmissions(shown.ctx.result, shown.ctx), false);
+    redraw();
+    top();
+  });
+  // Reports chosen again under More, with a report open
+  document.addEventListener('click', e => {
+    if (e.target.closest('a[data-view=reports]')) setTimeout(() => { if (onPage() && here() && !asked().has('report') && S().now().open) { S().put({ open: '', every: false }); all = false; redraw(); top(); } });
+  });
+
+  /* While printing the shell draws the page again, on a computer too, and the paper would then follow the
+     address: the report that was open is put back. Set after the shell has set its own listeners. */
+  let before = null;
+  const paperOn = () => document.querySelector('#view .v-reports');
+  function putBack(printing) {
+    if (!before || !paperOn()) return;
+    S().put(before);
+    if (printing) paperOn().classList.add('on-paper');
+    S().redraw();
+  }
+  let printing = false;
+  addEventListener('beforeprint', () => { before = S().now(); printing = true; });
+  addEventListener('afterprint', () => { before = { ...before, every: false }; printing = false; });
+  addEventListener('load', () => {
+    addEventListener('beforeprint', () => putBack(true));
+    addEventListener('afterprint', () => { if (before && !before.bare) putBack(false); before = null; });
+    matchMedia('(max-width:699px)').addEventListener('change', () => { if (printing) putBack(true); });
+  });
+
+  App.registerPhone('reports', {
+    render(result, ctx) {
+      const r = S().withAdmissions(result, ctx), old = document.getElementById('view'), stays = !!old && !!old.querySelector('.p-reports,.v-reports');
+      follow(r, stays);
+      if (S().now().bare) return S().frameOf(result, ctx);
+      return `<div class="p-reports">${page(result, ctx)}</div>`;
+    },
+
+    bind(root, ctx) {
+      ctx.setTitle(S().titleOf(ctx.result, ctx));
+      const view = root.querySelector('.p-reports');
+      if (!view) return;
+      shown = { view, ctx };
+      view.addEventListener('change', e => {
+        if (!e.target.matches('[data-pick]')) return;
+        S().put({ section: e.target.value });
+        redraw();
+        view.querySelector('[data-pick]').focus({ preventScroll: true });
+      });
+      view.addEventListener('click', e => {
+        const more = e.target.closest('[data-all]');
+        if (more) {
+          const card = more.closest('.p-card'), rest = [...card.querySelectorAll('[hidden]')];
+          rest.forEach(x => { x.hidden = false; });
+          more.remove();
+        } else if (e.target.closest('[data-print]')) ctx.print();
+        else if (e.target.closest('[data-csv]')) {
+          const { filename, headers, rows: lines } = S().exportData(ctx.result, ctx);
+          ctx.exportRows(filename, headers, lines);
+        }
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Sheets on a phone: how many have come in, what the office has to do, then every class section. */
+(function () {
+  'use strict';
+
+  const TOP = 8;
+  const S = () => App.shared.sheets;
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const progress = (n, of) => `<div class="progress" aria-hidden="true"><i style="width:${of ? (n / of * 100).toFixed(1) : 0}%"></i></div>`;
+  const empty = `<div class="p-sheets"><section class="p-card empty"><div class="logo">${icon('sheets')}</div><h2>No sheets here</h2><p>Try another test, class or section.</p></section></div>`;
+  const task = (title, text) => `<li><strong>${title}</strong>${text}</li>`;
+
+  /* The tests whose type is in doubt, with the engine's question. */
+  function askGroup(ctx) {
+    const { esc } = ctx.fmt, asked = (ctx.options.tests[ctx.filters.session] || []).filter(t => t.kindCheck);
+    return !asked.length ? '' : `<h3 class="p-group">Confirm with the school</h3><ul class="tasks">${asked.map(t => task(esc(t.label), `<small>${esc(t.kindCheck)}</small>`)).join('')}</ul>`;
+  }
+
+  function oneTest(r, ctx) {
+    const { fmt } = ctx, t = r.totals, missing = r.sheets.filter(s => !s.received), ask = askGroup(ctx), wait = t.sheetsExpected - t.sheetsReceived;
+    const todo = (r.checks.length ? `<h3 class="p-group"><span class="chip warn">To check</span></h3><ul class="tasks">${r.checks.map(c => task(fmt.esc(c.title || 'Class not known'), S().said(c, fmt))).join('')}</ul>` : '')
+      + (missing.length ? `<h3 class="p-group"><span class="chip bad">Missing</span></h3><ul class="tasks">${missing.map(s => task(fmt.esc(s.title), '<small>Sheet not received</small>')).join('')}</ul>` : '') + ask;
+    return `<div class="p-sheets"><section class="p-card" aria-label="Sheets received"><div class="p-hero"><h2 class="p-label">Sheets received</h2><p class="p-big">${t.sheetsReceived}<small> of ${t.sheetsExpected}</small></p></div>
+        ${progress(t.sheetsReceived, t.sheetsExpected)}<p class="p-note">${wait ? `${wait} still to come` : 'All received'}</p></section>
+      <section class="p-card">${todo ? `<div class="p-h"><h2>To do</h2></div>${todo}` : `<p class="done">${icon('check')}All sheets are in and correct</p>`}</section>
+      <section class="p-card"><div class="p-h"><h2>By class section</h2></div>${S().map(r, fmt)}
+        <button type="button" class="show-all" data-full aria-haspopup="dialog">Students and senders</button></section></div>`;
+  }
+
+  // ---------------------------------------------------------------- all weekly tests together
+
+  const cameIn = (r, t) => r.sections.filter(s => S().papersIn(s, t).length);
+
+  function period(r, ctx) {
+    const { fmt } = ctx, tests = r.tests.slice().reverse(), all = tests.length <= TOP + 1, ask = askGroup(ctx);
+    return `<div class="p-sheets"><section class="p-card" aria-label="Papers received"><div class="p-hero"><h2 class="p-label">Papers received</h2><div><p class="p-big">${fmt.num(r.totals.papers)}</p>
+        <p class="p-note">In ${S().count(r.tests.length, 'test')}</p></div></div></section>${ask ? `<section class="p-card">${ask}</section>` : ''}
+      <section class="p-card"><div class="p-h"><h2>By test</h2><span class="key">Class sections in</span></div><ul class="p-rows">${tests.map((t, i) => `<li${!all && i >= TOP ? ' hidden' : ''}><button type="button" class="p-row" data-test="${fmt.esc(t.key)}" aria-haspopup="dialog">
+        <span class="p-main"><strong>${fmt.esc(t.name)}</strong><small>${[S().day(t.day), fmt.esc((t.subjects || []).join(', '))].filter(Boolean).join(' · ')}</small></span>
+        <span class="p-end"><b>${cameIn(r, t).length} <small>of ${r.sections.length}</small></b></span>${icon('right')}</button></li>`).join('')}</ul>
+        ${all ? '' : `<button type="button" class="show-all" data-all>Show all ${tests.length} tests</button>`}</section></div>`;
+  }
+
+  function openTest(t, r, ctx) {
+    const { esc } = ctx.fmt, came = cameIn(r, t);
+    ctx.openDrawer({ title: t.name, html: `<div class="p-sheets"><p class="p-note">${S().day(t.day)}. Papers from ${came.length} of ${S().count(r.sections.length, 'class section')}.</p>
+      <ul class="p-rows">${r.sections.map(s => { const names = S().papersIn(s, t).map(x => x.name); return `<li><div class="p-row slim"><span class="p-main"><strong>${esc(s.title)}</strong></span><span class="p-end"><small>${esc(names.join(', ') || 'No paper')}</small></span></div></li>`; }).join('')}</ul></div>` });
+  }
+
+  App.registerPhone('sheets', {
+    render: (r, ctx) => r.mode === 'period' ? r.sections.length ? period(r, ctx) : empty : r.sheets.length ? oneTest(r, ctx) : empty,
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-sheets');
+      view.addEventListener('click', e => {
+        const more = e.target.closest('[data-all]'), test = e.target.closest('[data-test]');
+        if (more) {
+          view.querySelectorAll('li[hidden]').forEach(x => { x.hidden = false; });
+          more.remove();
+        } else if (test) openTest(ctx.result.tests.find(t => t.key === test.dataset.test), ctx.result, ctx);
+        else if (e.target.closest('[data-full]')) S().full(ctx.result, ctx);
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Students on a phone: the list first. One list at a time, chosen at the top; what its rows share is said once,
+   as a heading. The bands and the 33% line come last. Lists, words and the drawer are those of views/students.js.
+
+   data-tab, data-panel and data-student are also how the Overview opens a list and the search opens a student. */
+(function () {
+  'use strict';
+
+  const P = App.shared.students, { known, count } = P;
+  const SHOWN = 20;
+  const phone = matchMedia('(max-width:699px)');
+  let current = 'needsHelp';      // the list on show stays the same when a filter changes
+
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const judged = (r, l) => P.headLists(r).some(h => h.key === l.key);      // "Absent" and "Low overall" are plain counts
+  const figureOf = (r, l) => judged(r, l) ? P.figureOf(r, l.key) : P.rowsOf(r, l.key).length;
+  const shown = r => P.listsOf(r).find(l => l.key === current) || P.listsOf(r)[0];
+  const oneEach = r => r.mode !== 'period' && r.kind === 'weekly' && r.sections.every(s => s.subjects.length < 2);
+
+  /* 32.5 stands below a line at 33, so it is not printed as "33%": as many decimals as it takes to stay below. */
+  function belowPct(x, line, places) {
+    while (places < 3 && +x.toFixed(places) >= line) places += 1;
+    return `${x.toFixed(places)}%`;
+  }
+
+  // ---------------------------------------------------------------- the lists
+
+  /* "Clear fall in 3 subjects: English, Hindi, EVS": the part before the colon is shared, the subjects are in the drawer. */
+  const shared = s => P.reason(s).split(': ')[0];
+
+  /* What a run of rows shares: the reason; for the absent, who come class by class, the class section. */
+  function headingOf(r, l) {
+    const rows = P.rowsOf(r, l.key);
+    if (l.key !== 'absent') return shared;
+    return rows.every(s => P.reason(s) === P.reason(rows[0])) ? shared : s => s.title;
+  }
+
+  function row(s, i, byClass, line, fmt) {
+    const father = s.father ? `Father: ${s.father}` : '';
+    const under = byClass ? P.reason(s) : '';
+    const mark = (s.borderline || []).length ? ' <span class="mark">Borderline</span>' : '';
+    return `<li${i >= SHOWN ? ' class="extra"' : ''}><button type="button" class="p-row${byClass ? '' : ' own'}" data-student="${i}">
+      <span class="p-main"><strong>${fmt.esc(s.name)}${mark}</strong><small>${fmt.esc((byClass ? [father] : [s.title, father]).filter(Boolean).join(' · '))}</small></span>
+      <span class="p-end">${known(s.percent) ? `<b>${line && s.percent < line ? belowPct(s.percent, line, 1) : P.percent(s.percent, fmt)}</b>` : ''}${under ? `<small>${fmt.esc(under)}</small>` : ''}</span>${icon('right')}</button></li>`;
+  }
+
+  function rowsHtml(r, l, fmt) {
+    const rows = P.rowsOf(r, l.key), heading = headingOf(r, l), byClass = l.key === 'absent' && heading !== shared, runs = [];
+    rows.forEach((s, i) => {
+      const title = heading(s), last = runs[runs.length - 1];
+      if (last && last.title === title) last.rows.push([s, i]); else runs.push({ title, rows: [[s, i]] });
+    });
+    const said = runs.length === 1 && runs[0].title === l.name;      // the choice at the top already says it
+    return runs.map(run => `${run.title && !said ? `<h3 class="p-group${run.rows[0][1] >= SHOWN ? ' extra' : ''}">${fmt.esc(run.title)}</h3>` : ''}
+      <ul class="p-rows">${run.rows.map(([s, i]) => row(s, i, byClass, r.line && r.line.percent, fmt)).join('')}</ul>`).join('')
+      + (rows.length > SHOWN ? `<button type="button" class="all" data-all>Show all ${rows.length}${icon('down')}</button>` : '');
+  }
+
+  function nobody(r, l, fmt) {
+    const words = P.tooFew(r, l.key) ? P.NEEDS_TWO : figureOf(r, l) === null ? r.studentsNeed || 'Not judged yet' : l.none;
+    return `<p class="nobody">${fmt.esc(words)}</p>`;
+  }
+
+  function panel(r, l, on, fmt) {
+    const note = l.key === 'belowLine' && r.totals.needsHelpNote;
+    return `<section class="p-card list" data-panel="${l.key}" aria-label="${fmt.esc(l.name)}"${on ? '' : ' hidden'}>${P.rowsOf(r, l.key).length ? rowsHtml(r, l, fmt) : nobody(r, l, fmt)}${
+      note ? `<p class="p-fine">${fmt.esc(note)}</p>` : ''}${l === P.listsOf(r)[0] && oneEach(r) ? '<button type="button" class="btn soft" data-weekly>All weekly tests</button>' : ''}</section>`;
+  }
+
+  // ---------------------------------------------------------------- the bands and the line
+
+  function bands(r, fmt) {
+    if (r.mode === 'period' || !r.bands) return '';
+    const t = r.totals, line = r.line || {}, single = r.subjects.length === 1, of = known(t.satAll) ? t.satAll : t.appeared;
+    const chart = t.show === false ? '<p class="p-note">5 or fewer students</p>'
+      : `<div class="bar" aria-hidden="true">${r.bands.map((b, i) => b.students ? `<i style="flex:${b.students};background:var(--band-${i + 1})"></i>` : '').join('')}</div>
+        <ul class="key">${r.bands.map((b, i) => `<li><i style="background:var(--band-${i + 1})"></i><span>${fmt.esc(P.bandName(b.label))}</span><b>${fmt.num(b.students)}</b></li>`).join('')}</ul>`;
+    const small = [known(t.satAll) ? `of ${count(of, 'student')}${single ? '' : ' who sat every paper'}` : '', known(t.satAll) && !single && t.missedWords, line.note].filter(Boolean);
+    const passed = !of || !known(t.passedAll) ? '' : `<div class="line"><span class="p-main"><strong>${fmt.esc((single ? line.short : line.label) || `At or above the line${single ? '' : ' in every subject'}`)}</strong>${
+      small.map(x => `<small>${fmt.esc(x)}</small>`).join('')}</span><b>${fmt.num(t.passedAll)}</b></div>`;
+    return `<section class="p-card bands-card"><div class="p-h"><h2>Students in each band</h2></div>${chart}${passed}</section>`;
+  }
+
+  // ---------------------------------------------------------------- the drawer
+
+  /* The same drawer, two lines for each subject. What several subjects share (the engine's words, the line) is said once. */
+  function dress(body, r) {
+    const box = body.querySelector('.v-students.in-drawer');
+    if (!box || !phone.matches) return body;
+    const text = (q, at) => { const e = (at || box).querySelector(q); return e ? e.textContent.trim() : ''; };
+    const make = (tag, look, words) => Object.assign(document.createElement(tag), { className: look, textContent: words });
+    box.classList.add('p-student');
+    const br = box.querySelector('.who br');
+    if (br) br.replaceWith(' · ');
+    const below = box.querySelector('.vs>div:nth-child(2)'), reason = box.querySelector('.reason'), why = reason ? reason.textContent : '';
+    if (reason && why === `${text('span', below)} in ${text('b', below)}`) reason.remove();      // the figures above it say the same
+    const list = box.querySelector('.marks'), said = new Map(), noted = [...box.querySelectorAll('.note b')].map(b => b.textContent);
+    for (const li of list.children) {
+      const name = text('strong', li), say = li.querySelector('.say'), was = text('.was', li), marks = li.querySelector('.ln>span:not(.path)');
+      const under = li.querySelector('.under'), tone = say && say.classList.contains('warn') ? 'warn' : say && say.classList.contains('good') ? 'good' : '';
+      if (say && say.textContent) {
+        const key = say.textContent;
+        said.set(key, { tone, names: (said.get(key) || { names: [] }).names.concat(name) });
+      }
+      const absent = marks.textContent === 'Absent';
+      li.querySelector('.sub').replaceChildren(make('span', '', marks.textContent.replace(' / ', ' of ')), ...(was ? [' · ', make('span', tone, was[0].toLowerCase() + was.slice(1))] : []));
+      if (absent) li.querySelector('.ln b').remove();
+      marks.remove();
+      if (under) {
+        const dot = make('i', 'dot', '');
+        dot.setAttribute('role', 'img');
+        dot.setAttribute('aria-label', under.textContent);
+        const [got, max] = marks.textContent.split(' / ').map(Number), figure = li.querySelector('.ln b'), exact = got / max * 100, line = r.line && r.line.percent;
+        if (line && exact < line && figure.textContent === `${exact.toFixed(0)}%`) figure.textContent = belowPct(exact, line, 0);
+        figure.before(dot);
+        under.remove();
+      }
+    }
+    if (list.querySelector('.dot')) below.querySelector('span').prepend(make('i', 'dot', ''));      // the figure is the marker's key
+    const all = list.children.length;
+    for (const [words, { tone, names }] of said) {
+      if (tone && (why.includes(names.join(', ')) || names.every(n => noted.includes(n)))) continue;
+      const line = make('p', `once ${tone}`, names.length === all && all > 1 ? `${words}: all ${all} subjects` : `${words}: ${names.join(', ')}`);
+      if (tone) list.before(line); else list.after(line);
+    }
+    return body;
+  }
+
+  // ---------------------------------------------------------------- the page
+
+  /* The chosen button in sight, without moving the page. */
+  function reveal(view) {
+    const seg = view.querySelector('.p-seg'), on = seg && seg.querySelector('[aria-pressed=true]');
+    if (!on) return;
+    const a = seg.getBoundingClientRect(), b = on.getBoundingClientRect();
+    if (b.right > a.right - 16) seg.scrollLeft += b.right - a.right + 48;
+    else if (b.left < a.left + 16) seg.scrollLeft += b.left - a.left - 48;
+  }
+
+  App.registerPhone('students', {
+    render(r, ctx) {
+      const { fmt } = ctx, on = shown(r);
+      return `<div class="p-students"><h2 class="sr">Lists of students</h2>
+        <div class="p-seg" role="group" aria-label="List">${P.listsOf(r).map(l => { const n = figureOf(r, l);
+    return `<button type="button" data-tab="${l.key}" aria-pressed="${l.key === on.key}">${fmt.esc(l.name)} <span class="n">${n === null ? '–' : fmt.num(n)}</span></button>`; }).join('')}</div>
+        ${P.listsOf(r).map(l => panel(r, l, l.key === on.key, fmt)).join('')}${bands(r, fmt)}</div>`;
+    },
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-students');
+      if (!view) return;
+      // the search opens a student who is on no list with this same ctx, so the drawer is dressed here for both
+      if (!ctx.openDrawer.dressed) {
+        const open = ctx.openDrawer;
+        ctx.openDrawer = Object.assign(o => dress(open(o), ctx.result), { dressed: true });
+      }
+      reveal(view);
+      view.addEventListener('click', e => {
+        const tab = e.target.closest('[data-tab]'), one = e.target.closest('[data-student]'), all = e.target.closest('[data-all]');
+        if (tab) {
+          current = tab.dataset.tab;
+          view.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tab === current));
+          view.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== current; });
+          reveal(view);
+        } else if (one) {
+          const student = P.rowsOf(ctx.result, one.closest('[data-panel]').dataset.panel)[Number(one.dataset.student)];
+          if (student) P.studentDrawer(student, ctx.result, ctx);
+        } else if (all) {
+          const box = all.closest('[data-panel]');
+          box.classList.add('open');
+          all.remove();
+          box.querySelector('li.extra button').focus({ preventScroll: true });
+        } else if (e.target.closest('[data-weekly]')) ctx.setFilters({ test: 'all' });
+      });
+    },
+  });
+})();
+</script>
+<script>
+/* Teachers on a phone: subject teachers or class teachers, in order of name, two lines each. The engine's note on what
+   results can say about a teacher stands at the end of the list. Lists, words and drawers are those of views/teachers.js.
+
+   data-kind and data-at are also how the search opens a teacher: it looks for the name in <strong>. */
+(function () {
+  'use strict';
+
+  const P = App.shared.teachers, { count } = P;
+  let current = 'subject';      // stays the same when a filter changes
+
+  const icon = id => `<svg class="i" aria-hidden="true"><use href="#${id}"/></svg>`;
+  const side = t => t.consistency && t.consistency.short || '';
+  const whole = text => text.replace(/ /g, '\u00a0').replace(/,\u00a0/g, ', ');      // a line breaks between subjects, not inside "6 classes"
+  const row = (kind, i, name, small, end, fmt) => `<li><button type="button" class="p-row" data-kind="${kind}" data-at="${i}">
+      <span class="p-main"><strong>${fmt.esc(name)}</strong><small>${fmt.esc(small)}</small></span>${end ? `<span class="p-end"><small>${fmt.esc(end)}</small></span>` : ''}${icon('right')}</button></li>`;
+
+  /* The rows without a teacher, a line for each class with its subjects. */
+  function namelessDrawer(rows, ctx) {
+    const { fmt } = ctx, classes = new Map();
+    for (const x of rows) classes.set(x.title, (classes.get(x.title) || []).concat(x.subject));
+    ctx.openDrawer({ title: 'No teacher recorded', html: `<div class="v-teachers in-drawer"><ul class="p-nameless">${[...classes].map(([title, subjects]) =>
+      `<li><strong>${fmt.esc(title)}</strong><small>${fmt.esc(subjects.join(', '))}</small></li>`).join('')}</ul></div>` });
+  }
+  const sizeOf = rows => `${count(new Set(rows.map(x => x.title)).size, 'class', 'classes')} · ${count(new Set(rows.map(x => x.subject)).size, 'subject', 'subjects')}`;
+
+  function listsOf(r, fmt) {
+    const { subject, mother } = P.groups(r);
+    return [
+      { key: 'subject', name: r.teacherNotes ? 'Subject teachers' : 'Teachers', n: subject.length, group: subject.some(side) ? 'Compared with the other sections' : '',
+        html: subject.map((t, i) => row('subject', i, t.teacher, whole(P.takes(P.others(t))), side(t), fmt)).join('') },
+      { key: 'mother', name: 'Class teachers', n: mother.length, group: '',
+        html: mother.map((t, i) => row('mother', i, t.teacher, P.motherOf(t).map(m => `${m.title} · ${count(m.students, 'student', 'students')}`).join(', '),
+          count(P.motherOf(t).reduce((n, m) => n + m.subjects.length, 0), 'subject', 'subjects'), fmt)).join('') },
+    ].filter(l => l.n);
+  }
+
+  App.registerPhone('teachers', {
+    render(r, ctx) {
+      const { fmt } = ctx, lists = listsOf(r, fmt), { nameless } = P.groups(r), notes = r.teacherNotes || {};
+      if (!lists.length && !nameless.length) {
+        return `<div class="p-teachers"><section class="empty"><div class="logo">${icon('teachers')}</div><h2>No teachers here</h2><p>${
+          r.sections.length ? 'The sheets for this session do not name subject teachers.' : 'Try another class, subject or place.'}</p></section></div>`;
+      }
+      const on = lists.find(l => l.key === current) || lists[0];
+      const top = [notes.kindLine, r.scopeNote].filter(Boolean);
+      return `<div class="p-teachers">
+        ${lists.length > 1 ? `<div class="p-seg" role="group" aria-label="List">${lists.map(l =>
+    `<button type="button" data-list="${l.key}" aria-pressed="${l === on}">${l.name} <span class="n">${l.n}</span></button>`).join('')}</div>` : ''}
+        ${top.length ? `<p class="p-fine top">${top.map(fmt.esc).join('. ')}</p>` : ''}
+        ${lists.map(l => `<section class="p-card list" data-panel="${l.key}"${l === on ? '' : ' hidden'}><h2 class="${lists.length > 1 ? 'sr' : 'name'}">${l.name}</h2>${
+    l.group ? `<p class="p-group">${l.group}</p>` : ''}<ul class="p-rows">${l.html}</ul></section>`).join('')}
+        ${nameless.length ? `<section class="p-card list"><h2 class="name">No teacher recorded</h2><ul class="p-rows">${
+    row('nameless', 0, count(nameless.length, 'class subject', 'class subjects'), sizeOf(nameless), '', fmt)}</ul></section>` : ''}
+        ${notes.line ? `<p class="p-fine end">${fmt.esc(notes.line)}</p>` : ''}</div>`;
+    },
+
+    bind(root, ctx) {
+      const view = root.querySelector('.p-teachers');
+      if (!view) return;
+      view.addEventListener('click', e => {
+        const tab = e.target.closest('[data-list]'), one = e.target.closest('[data-kind]');
+        if (tab) {
+          current = tab.dataset.list;
+          view.querySelectorAll('[data-list]').forEach(b => b.setAttribute('aria-pressed', b === tab));
+          view.querySelectorAll('[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== current; });
+        } else if (one) {
+          const all = P.groups(ctx.result), { kind, at } = one.dataset;
+          if (kind === 'subject') P.teacherDrawer(all.subject[Number(at)], ctx.result, ctx);
+          else if (kind === 'mother') P.classDrawer(all.mother[Number(at)], ctx);
+          else namelessDrawer(all.nameless, ctx);
+        }
+      });
     },
   });
 })();
