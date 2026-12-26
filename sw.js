@@ -1,6 +1,6 @@
 /* Lets the page open like an app, and open when there is no network. The network is always asked first, so a new result is never held
    back; the copy kept here is used only when the network does not answer. The typeface and the icons are kept once and used again. */
-const KEEP = 'results-3';
+const KEEP = 'results-4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => k !== KEEP).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const put = (key, r) => { if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(KEEP).then(c => c.put(key, copy)); } return r; };
