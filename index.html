@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow"><meta name="build" content="b2f85921954b"><title>Demo Public School result</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#FFFFFF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Results"><style>
+<meta name="robots" content="noindex,nofollow"><meta name="build" content="6b170b5a0680"><title>Demo Public School result</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&amp;display=swap"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#FFFFFF"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Results"><style>
 /* After "Grocery Mobile apps Design" by fahmi auliya rohman (Figma Community, CC BY 4.0). White ground, dark brown writing, cream for what
    can be pressed beside the text, white cards with a cream edge, six pastels behind the pictures, one orange card a page.
    Red only for what needs a look. Montserrat; nothing under 12px. */
@@ -14,7 +14,7 @@ b{font-weight:600}small{font-size:12px;line-height:16px;color:var(--quiet)}h1{fo
 .p0{background:#D6E6F7}.p1{background:#EAF4CF}.p2{background:#F6DAED}.p3{background:#D3F4DF}.p4{background:#F9E4D2}.p5{background:#DFD5F7}
 .card{border:1.5px solid var(--edge);border-radius:var(--r);background:#fff}
 
-main{padding:max(14px,env(safe-area-inset-top)) 20px 6px;max-width:1440px;margin:0 auto;view-transition-name:page}main>*+*{margin-top:18px}section>*+*{margin-top:11px}.foot,.sample{font-size:12px;line-height:18px;color:var(--quiet)}.sample{padding:0 20px calc(92px + env(safe-area-inset-bottom));max-width:1440px;margin:0 auto}
+main{padding:max(14px,env(safe-area-inset-top)) 20px 6px;max-width:1760px;margin:0 auto;view-transition-name:page}main>*+*{margin-top:18px}section>*+*{margin-top:11px}.foot,.sample{font-size:12px;line-height:18px;color:var(--quiet)}.sample{padding:0 20px calc(92px + env(safe-area-inset-bottom));max-width:1760px;margin:0 auto}
 .sh{display:flex;align-items:center;justify-content:space-between;gap:12px}.more{min-height:32px;padding:0 2px;font-size:13px;color:var(--deep)}
 
 /* the top of a page */
@@ -74,6 +74,8 @@ main{padding:max(14px,env(safe-area-inset-top)) 20px 6px;max-width:1440px;margin
   .marks th:first-child{width:30%;padding-left:20px}.marks th b,.marks th small{display:inline;margin-right:8px}th:first-child{padding-left:20px}.pad{padding:18px 20px 12px}
   .card:is(button):hover,.tile:hover{box-shadow:0 18px 34px -18px #7a5a1a66;transform:translateY(-2px)}.card:is(button),.tile,.btn{transition:transform .18s,box-shadow .18s}
 }
+/* an ordinary laptop: the four cards beside the chart are narrow, so the figure goes under the name */
+@media(min-width:1180px) and (max-width:1439px){.dash .good{grid-template-columns:minmax(0,1fr);gap:7px}.dash .good .pic{grid-column:1;height:96px}.dash .good .pic .art{height:80px}.dash .good .fig{padding-left:4px;text-align:left}.tiles.eight{gap:10px}}
 @media(min-width:900px) and (max-width:1179px){.tiles.eight{grid-template-columns:repeat(4,minmax(0,1fr))}.dash{grid-template-columns:minmax(0,1fr)}.wrap{grid-template-columns:200px minmax(0,1fr)}.goods{grid-template-columns:repeat(2,minmax(0,1fr))}.tb .find{flex-basis:260px}.picks{gap:10px}.picks .field{padding:7px 30px 7px 12px}.picks .field .i{right:10px}.picks .field b{font-size:14px}}
 
 @media(prefers-reduced-motion:no-preference){.ring circle+circle{animation:turn .9s .1s cubic-bezier(.2,.8,.3,1) backwards}@keyframes turn{from{stroke-dasharray:0 100}}.pg i,.pillars i{animation:grow .6s .1s cubic-bezier(.2,.8,.3,1) backwards;transform-origin:0 100%}@keyframes grow{from{transform:scale(0,1)}}.pillars i{animation-name:rise}@keyframes rise{from{transform:scale(1,0)}}.curve .run,.spark .run{stroke-dasharray:1;animation:run .9s .1s ease-out backwards}@keyframes run{from{stroke-dashoffset:1}}.sq0,.cats .pic,.btn{transition:transform .15s}
